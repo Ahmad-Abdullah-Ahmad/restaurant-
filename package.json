@@ -1,0 +1,16 @@
+{
+  "name": "vibe-dine-restaurant-os",
+  "version": "1.0.0",
+  "private": true,
+  "description": "VibeDine — Restaurant ERP, CRM, POS, Kitchen Display, QR Table Ordering & Real-time Delivery",
+  "scripts": {
+    "install:all": "npm install && npm install --prefix server && npm install --prefix client",
+    "dev": "concurrently -n api,web -c magenta,cyan \"npm run dev --prefix server\" \"npm run dev --prefix client\"",
+    "build": "npm run build --prefix client",
+    "start": "npm run start --prefix server",
+    "reset-db": "node server/src/seed.js --force"
+  },
+  "devDependencies": {
+    "concurrently": "^9.0.1"
+  }
+}

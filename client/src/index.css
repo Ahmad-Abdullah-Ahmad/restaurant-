@@ -1,0 +1,59 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html { -webkit-tap-highlight-color: transparent; }
+  body {
+    @apply bg-[#faf8ff] text-ink font-sans antialiased;
+    min-height: 100vh;
+  }
+  h1, h2, h3 { @apply font-display tracking-tight; }
+  ::selection { @apply bg-lav-200; }
+  * { scrollbar-width: thin; scrollbar-color: #d9ccff transparent; }
+}
+
+@layer components {
+  .card { @apply bg-white/80 backdrop-blur-xl border border-white rounded-3xl shadow-soft; }
+  .card-solid { @apply bg-white border border-lav-100 rounded-3xl shadow-soft; }
+  .btn { @apply inline-flex items-center justify-center gap-2 rounded-2xl px-4 py-2.5 text-sm font-bold transition active:scale-[.97] disabled:opacity-50 disabled:pointer-events-none select-none; }
+  .btn-primary { @apply btn bg-ink text-white hover:bg-ink/90 shadow-[0_3px_0_0_#8b5cf6]; }
+  .btn-lav { @apply btn bg-lav-200 text-lav-600 hover:bg-lav-300/70; }
+  .btn-mint { @apply btn bg-mint-200 text-emerald-800 hover:bg-mint-300/80; }
+  .btn-peach { @apply btn bg-peach-200 text-orange-800 hover:bg-peach-300/80; }
+  .btn-pink { @apply btn bg-bubble-200 text-bubble-500 hover:bg-bubble-300/60; }
+  .btn-butter { @apply btn bg-butter-200 text-amber-800 hover:bg-butter-300; }
+  .btn-ghost { @apply btn bg-white/70 border border-lav-100 text-ink-soft hover:bg-white; }
+  .btn-sm { @apply px-3 py-1.5 text-xs rounded-xl; }
+  .input { @apply w-full rounded-2xl border border-lav-100 bg-white/90 px-4 py-2.5 text-sm outline-none transition focus:border-lav-300 focus:ring-4 focus:ring-lav-100 placeholder:text-ink-mute; }
+  .label { @apply block text-xs font-bold uppercase tracking-wider text-ink-mute mb-1.5; }
+  .chip { @apply inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-[11px] font-bold; }
+  .tab { @apply px-4 py-2 rounded-2xl text-sm font-bold text-ink-soft hover:bg-white/70 transition whitespace-nowrap; }
+  .tab-active { @apply bg-ink text-white hover:bg-ink; }
+}
+
+.leaflet-container { font-family: inherit; border-radius: 1.5rem; }
+.leaflet-div-icon { background: transparent; border: none; }
+.no-scrollbar::-webkit-scrollbar { display: none; }
+.no-scrollbar { scrollbar-width: none; }
+
+@keyframes orbFloat1 {
+  0%, 100% { transform: translate3d(0, 0, 0) rotate(0deg); }
+  50% { transform: translate3d(-14px, 18px, 30px) rotate(6deg); }
+}
+@keyframes orbFloat2 {
+  0%, 100% { transform: translate3d(0, 0, 0) rotate(-8deg); }
+  50% { transform: translate3d(16px, -14px, 24px) rotate(4deg); }
+}
+@keyframes orbFloat3 {
+  0%, 100% { transform: translate3d(0, 0, 0) scale(1); }
+  50% { transform: translate3d(-12px, -16px, 20px) scale(1.04); }
+}
+@keyframes orbFloat4 {
+  0%, 100% { transform: translate3d(0, 0, 0) rotate(12deg); }
+  50% { transform: translate3d(12px, 14px, 18px) rotate(-4deg); }
+}
+.bg-orb-1 { animation: orbFloat1 16s ease-in-out infinite; }
+.bg-orb-2 { animation: orbFloat2 19s ease-in-out infinite; }
+.bg-orb-3 { animation: orbFloat3 21s ease-in-out infinite; }
+.bg-orb-4 { animation: orbFloat4 17s ease-in-out infinite; }
