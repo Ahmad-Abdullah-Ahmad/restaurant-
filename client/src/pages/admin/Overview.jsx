@@ -14,7 +14,7 @@ import { TableFigure } from '../../components/TableShape';
 import { RequestIcon } from '../../components/Icons';
 import MapView from '../../components/MapView';
 
-const PIE = ['#a083ff', '#ffd84d', '#ff8a5c'];
+const PIE = ['#274393', '#ce8b47', '#c44329'];
 
 export default function Overview() {
   useTick(30000);
@@ -28,11 +28,11 @@ export default function Overview() {
   const tables = live.tables || [];
   const requests = (live.requests || []).filter((r) => r.status !== 'resolved');
   const active = orders.filter((o) => ACTIVE.includes(o.status));
-  const orderSig = orders.map((o) => o.status).join();
+  const orderSig = orders.map((o) => `${o.id}:${o.status}:${o.paymentStatus}:${o.updatedAt || ''}`).join('|');
 
   useEffect(() => {
     api.get(`/reports/summary?days=${days}`).then(setReport).catch(() => {});
-  }, [days, orders.length, orderSig]);
+  }, [days, orders.length, orderSig, live.financeRev, live.crmRev]);
 
   const today = useMemo(() => {
     const d = new Date().toDateString();
@@ -68,14 +68,14 @@ export default function Overview() {
               <AreaChart data={report?.byDay || []}>
                 <defs>
                   <linearGradient id="rev" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="0%" stopColor="#a083ff" stopOpacity={0.5} />
-                    <stop offset="100%" stopColor="#a083ff" stopOpacity={0} />
+                    <stop offset="0%" stopColor="#274393" stopOpacity={0.45} />
+                    <stop offset="100%" stopColor="#274393" stopOpacity={0} />
                   </linearGradient>
                 </defs>
                 <XAxis dataKey={days === '30' ? 'date' : 'label'} tickLine={false} axisLine={false} fontSize={12} />
                 <YAxis tickLine={false} axisLine={false} fontSize={12} width={60} tickFormatter={(v) => (v >= 1000 ? `${Math.round(v / 1000)}k` : v)} />
-                <Tooltip formatter={(v) => money(v, cur)} contentStyle={{ borderRadius: 16, border: 'none', boxShadow: '0 8px 24px rgba(0,0,0,.08)' }} />
-                <Area type="monotone" dataKey="revenue" stroke="#8b5cf6" strokeWidth={3} fill="url(#rev)" />
+                <Tooltip formatter={(v) => money(v, cur)} contentStyle={{ borderRadius: 16, border: 'none', boxShadow: '0 8px 24px rgba(22,35,71,.12)' }} />
+                <Area type="monotone" dataKey="revenue" stroke="#1e3578" strokeWidth={3} fill="url(#rev)" />
               </AreaChart>
             </ResponsiveContainer>
           </div>
@@ -104,7 +104,7 @@ export default function Overview() {
             <h3 className="font-extrabold text-lg flex items-center gap-2"><Armchair size={18} className="text-lav-500" /> Live floor</h3>
             <button className="btn-ghost btn-sm" onClick={() => nav('/admin/tables')}>Open table view →</button>
           </div>
-          <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-2">
+          <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-3 place-items-center">
             {tables.map((t) => {
               const tOrders = active.filter((o) => o.sessionId && o.sessionId === t.sessionId);
               const tReq = requests.filter((r) => r.tableId === t.id && r.status === 'open');
@@ -214,7 +214,7 @@ export default function Overview() {
           height={290}
           center={live.settings?.location || { lat: 31.5204, lng: 74.3587 }}
           markers={[
-            { id: 'hq', position: live.settings?.location || { lat: 31.5204, lng: 74.3587 }, kind: 'restaurant', ring: '#a083ff', size: 44, popup: <b>{live.settings?.restaurantName || 'VibeDine'}</b> },
+            { id: 'hq', position: live.settings?.location || { lat: 31.5204, lng: 74.3587 }, kind: 'restaurant', ring: '#274393', size: 44, popup: <b>{live.settings?.restaurantName || 'YDC'}</b> },
             ...riders.filter((r) => r.location).map((r) => ({
               id: `r_${r.id}`, position: r.location, kind: 'rider', ring: r.riderStatus === 'available' ? '#3fcf93' : r.riderStatus === 'busy' ? '#ff8a5c' : '#b8b5c9', size: 40, pulse: r.riderStatus === 'busy',
               popup: <div><b>{r.name}</b> ({r.riderCode}) · {r.riderStatus}</div>,

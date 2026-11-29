@@ -1,8 +1,8 @@
 import { useEffect, useRef } from 'react';
 
 /**
- * Subtle, GPU-accelerated 3D light-mode background with perspective grid
- * and gently floating frosted-glass 3D spheres/cards + soft mouse parallax.
+ * Crisp white & #374A84 YDC Cobalt 3D architectural background matching
+ * the official YDC — Your Daily Coffee menu sheet and cream emblem.
  */
 export default function DynamicBg() {
   const sceneRef = useRef(null);
@@ -15,15 +15,15 @@ export default function DynamicBg() {
     let cy = 0;
 
     const onMove = (e) => {
-      tx = (e.clientX / window.innerWidth - 0.5) * 18;
-      ty = (e.clientY / window.innerHeight - 0.5) * 14;
+      tx = (e.clientX / window.innerWidth - 0.5) * 16;
+      ty = (e.clientY / window.innerHeight - 0.5) * 12;
     };
 
     const tick = () => {
       cx += (tx - cx) * 0.05;
       cy += (ty - cy) * 0.05;
       if (sceneRef.current) {
-        sceneRef.current.style.transform = `perspective(1200px) rotateX(${(-cy * 0.25).toFixed(2)}deg) rotateY(${(cx * 0.25).toFixed(2)}deg)`;
+        sceneRef.current.style.transform = `perspective(1200px) rotateX(${(-cy * 0.22).toFixed(2)}deg) rotateY(${(cx * 0.22).toFixed(2)}deg)`;
       }
       raf = requestAnimationFrame(tick);
     };
@@ -37,68 +37,55 @@ export default function DynamicBg() {
   }, []);
 
   return (
-    <div aria-hidden="true" className="fixed inset-0 -z-10 overflow-hidden pointer-events-none select-none bg-[#faf8ff]">
-      {/* Soft ambient pastel radial wash */}
+    <div aria-hidden="true" className="fixed inset-0 -z-10 overflow-hidden pointer-events-none select-none bg-white">
+      {/* Crisp white menu canvas with subtle YDC #374A84 cobalt & #F3EEE9 cream wash */}
       <div
         className="absolute inset-0"
         style={{
           background:
-            'radial-gradient(60% 55% at 8% 6%, rgba(217,204,255,0.55) 0%, transparent 65%), radial-gradient(50% 50% at 94% 12%, rgba(214,248,232,0.65) 0%, transparent 62%), radial-gradient(55% 55% at 88% 92%, rgba(255,230,218,0.55) 0%, transparent 65%), radial-gradient(45% 45% at 10% 90%, rgba(219,239,255,0.55) 0%, transparent 60%)',
+            'radial-gradient(55% 50% at 92% 6%, rgba(55,74,132,0.08) 0%, transparent 65%), radial-gradient(50% 48% at 6% 12%, rgba(243,238,233,0.85) 0%, transparent 60%), radial-gradient(55% 55% at 88% 92%, rgba(243,238,233,0.75) 0%, transparent 65%), radial-gradient(45% 45% at 10% 90%, rgba(55,74,132,0.06) 0%, transparent 60%)',
         }}
       />
 
-      {/* 3D Perspective Stage */}
       <div ref={sceneRef} className="absolute inset-0 transition-transform duration-150 will-change-transform" style={{ transformStyle: 'preserve-3d' }}>
-        {/* Architectural 3D Perspective Grid Floor */}
+        {/* Architectural 3D Cobalt Perspective Grid */}
         <div
-          className="absolute -left-[20%] -right-[20%] bottom-[-18%] h-[62%]"
+          className="absolute -left-[20%] -right-[20%] bottom-[-18%] h-[60%]"
           style={{
             backgroundImage:
-              'linear-gradient(to right, rgba(139,92,246,0.08) 1px, transparent 1px), linear-gradient(to bottom, rgba(139,92,246,0.08) 1px, transparent 1px)',
+              'linear-gradient(to right, rgba(55,74,132,0.065) 1px, transparent 1px), linear-gradient(to bottom, rgba(55,74,132,0.065) 1px, transparent 1px)',
             backgroundSize: '56px 56px',
             transform: 'perspective(900px) rotateX(64deg)',
             transformOrigin: '50% 100%',
-            maskImage: 'linear-gradient(to top, rgba(0,0,0,0.65) 0%, rgba(0,0,0,0.18) 55%, transparent 100%)',
-            WebkitMaskImage: 'linear-gradient(to top, rgba(0,0,0,0.65) 0%, rgba(0,0,0,0.18) 55%, transparent 100%)',
+            maskImage: 'linear-gradient(to top, rgba(0,0,0,0.6) 0%, rgba(0,0,0,0.15) 55%, transparent 100%)',
+            WebkitMaskImage: 'linear-gradient(to top, rgba(0,0,0,0.6) 0%, rgba(0,0,0,0.15) 55%, transparent 100%)',
           }}
         />
 
-        {/* Floating 3D Frosted Sphere 1 (Top Right — Lavender) */}
+        {/* Floating 3D Sphere 1 (YDC Slate-Cobalt #374A84) */}
         <div
-          className="bg-orb-1 absolute right-[6%] top-[9%] h-56 w-56 rounded-full"
+          className="bg-orb-1 absolute right-[6%] top-[9%] h-52 w-52 rounded-full"
           style={{
-            background: 'radial-gradient(circle at 30% 28%, rgba(255,255,255,0.92) 0%, rgba(217,204,255,0.55) 42%, rgba(160,131,255,0.22) 100%)',
-            boxShadow: 'inset -14px -18px 34px rgba(139,92,246,0.18), inset 10px 10px 22px rgba(255,255,255,0.95), 0 24px 60px -18px rgba(139,92,246,0.20)',
-            backdropFilter: 'blur(8px)',
+            background: 'radial-gradient(circle at 30% 28%, rgba(255,255,255,0.96) 0%, rgba(206,216,238,0.48) 48%, rgba(55,74,132,0.16) 100%)',
+            boxShadow: 'inset -12px -16px 30px rgba(55,74,132,0.14), inset 10px 10px 20px rgba(255,255,255,0.98), 0 22px 54px -18px rgba(55,74,132,0.16)',
           }}
         />
 
-        {/* Floating 3D Glass Tile 2 (Top Left — Mint) */}
+        {/* Floating 3D Tile 2 (YDC Cream #F3EEE9) */}
         <div
-          className="bg-orb-2 absolute left-[5%] top-[18%] h-36 w-36 rounded-[2rem] border border-white/80"
+          className="bg-orb-2 absolute left-[5%] top-[18%] h-36 w-36 rounded-3xl border border-[#374a84]/10"
           style={{
-            background: 'linear-gradient(135deg, rgba(255,255,255,0.82) 0%, rgba(214,248,232,0.52) 100%)',
-            boxShadow: 'inset 0 2px 14px rgba(255,255,255,0.95), 0 22px 44px -16px rgba(24,179,119,0.18)',
-            backdropFilter: 'blur(10px)',
+            background: 'linear-gradient(135deg, rgba(255,255,255,0.94) 0%, rgba(243,238,233,0.82) 100%)',
+            boxShadow: 'inset 0 2px 12px rgba(255,255,255,0.98), 0 18px 40px -16px rgba(55,74,132,0.12)',
           }}
         />
 
-        {/* Floating 3D Frosted Sphere 3 (Bottom Right — Peach) */}
+        {/* Floating 3D Sphere 3 (Subtle Terracotta-Cream) */}
         <div
-          className="bg-orb-3 absolute right-[16%] bottom-[12%] h-44 w-44 rounded-full"
+          className="bg-orb-3 absolute right-[16%] bottom-[12%] h-40 w-40 rounded-full"
           style={{
-            background: 'radial-gradient(circle at 32% 28%, rgba(255,255,255,0.92) 0%, rgba(255,205,181,0.52) 48%, rgba(255,138,92,0.18) 100%)',
-            boxShadow: 'inset -12px -14px 28px rgba(248,107,58,0.15), inset 8px 8px 18px rgba(255,255,255,0.95), 0 22px 50px -16px rgba(248,107,58,0.18)',
-          }}
-        />
-
-        {/* Floating 3D Glass Ring 4 (Mid Left — Sky/Lavender) */}
-        <div
-          className="bg-orb-4 absolute left-[22%] bottom-[18%] h-28 w-28 rounded-3xl border border-white/80"
-          style={{
-            background: 'linear-gradient(145deg, rgba(255,255,255,0.85) 0%, rgba(219,239,255,0.55) 100%)',
-            boxShadow: 'inset 0 2px 12px rgba(255,255,255,0.95), 0 18px 36px -14px rgba(62,165,255,0.18)',
-            backdropFilter: 'blur(8px)',
+            background: 'radial-gradient(circle at 32% 28%, rgba(255,255,255,0.96) 0%, rgba(243,238,233,0.75) 55%, rgba(200,75,49,0.10) 100%)',
+            boxShadow: 'inset -10px -12px 24px rgba(55,74,132,0.09), 0 18px 42px -16px rgba(55,74,132,0.12)',
           }}
         />
       </div>

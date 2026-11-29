@@ -15,35 +15,103 @@ const upsert = (list = [], item) => {
   return copy;
 };
 
+const mergeOrders = (prevOrders = [], freshOrders = []) => {
+  if (!prevOrders.length) return freshOrders;
+  const byId = new Map(prevOrders.map((o) => [o.id, o]));
+  for (const fo of freshOrders) {
+    const po = byId.get(fo.id);
+    if (!po || (fo.updatedAt || '') >= (po.updatedAt || '')) {
+      byId.set(fo.id, fo);
+    }
+  }
+  const freshIds = new Set(freshOrders.map((o) => o.id));
+  // Keep any brand-new socket order that arrived within the last 5 seconds while bootstrap was in flight
+  const nowMs = Date.now();
+  return Array.from(byId.values()).filter(
+    (o) => freshIds.has(o.id) || nowMs - new Date(o.createdAt || 0).getTime() < 5000,
+  );
+};
+
 export function LiveProvider({ children }) {
   const { user } = useAuth();
-  const [data, setData] = useState({ loading: true });
+  const [data, setData] = useState({ loading: true, financeRev: 0, crmRev: 0 });
   const [connected, setConnected] = useState(false);
   const socketRef = useRef(null);
+  const seenOrdersRef = useRef(new Set());
+  const bootedRef = useRef(false);
 
-  const refresh = useCallback(async () => {
-    const d = await api.get('/bootstrap');
-    setData({ ...d, loading: false });
+  const notifyNewOrderOnce = useCallback((o, role) => {
+    if (!o?.id || seenOrdersRef.current.has(o.id)) return;
+    seenOrdersRef.current.add(o.id);
+    if (role === 'rider') return;
+    chime('new');
+    toast(`${o.tableName ? o.tableName : o.type === 'delivery' ? 'Delivery' : 'Takeaway'} · new order #${o.code}`);
   }, []);
 
+  const refresh = useCallback(async ({ silent = false } = {}) => {
+    try {
+      const d = await api.get('/bootstrap');
+      const role = user?.role;
+      if (!bootedRef.current) {
+        (d.orders || []).forEach((o) => seenOrdersRef.current.add(o.id));
+        bootedRef.current = true;
+      } else if (d.orders) {
+        // Alert for any new order caught via reconnect / background sync that Socket.IO hadn't announced yet
+        d.orders.forEach((o) => {
+          if (!seenOrdersRef.current.has(o.id) && ['pending', 'accepted', 'preparing'].includes(o.status)) {
+            notifyNewOrderOnce(o, role);
+          } else {
+            seenOrdersRef.current.add(o.id);
+          }
+        });
+      }
+      setData((prev) => ({
+        ...prev,
+        ...d,
+        orders: d.orders ? mergeOrders(prev.orders, d.orders) : prev.orders,
+        loading: false,
+      }));
+    } catch (e) {
+      if (!silent) toast.error(e.message);
+    }
+  }, [user?.role, notifyNewOrderOnce]);
+
   useEffect(() => {
-    if (!user) return;
-    refresh().catch((e) => toast.error(e.message));
-    const s = io({ auth: { token: getToken() }, transports: ['websocket', 'polling'] });
+    if (!user) {
+      bootedRef.current = false;
+      seenOrdersRef.current = new Set();
+      return;
+    }
+
+    refresh();
+
+    const s = io('/', {
+      auth: (cb) => cb({ token: getToken() }),
+      transports: ['polling', 'websocket'],
+      reconnection: true,
+      reconnectionDelay: 500,
+      reconnectionDelayMax: 2500,
+    });
     socketRef.current = s;
     const role = user.role;
     const set = (fn) => setData((d) => ({ ...d, ...fn(d) }));
 
-    s.on('connect', () => setConnected(true));
+    let didConnectOnce = false;
+    s.on('connect', () => {
+      setConnected(true);
+      if (didConnectOnce) refresh({ silent: true });
+      didConnectOnce = true;
+    });
     s.on('disconnect', () => setConnected(false));
 
     s.on('order:new', (o) => {
       if (role === 'rider') return;
-      set((d) => ({ orders: upsert(d.orders, o) }));
-      chime('new');
-      toast(`${o.tableName ? o.tableName : o.type === 'delivery' ? 'Delivery' : 'Takeaway'} · new order #${o.code}`);
+      set((d) => ({ orders: upsert(d.orders, o), financeRev: (d.financeRev || 0) + 1, crmRev: (d.crmRev || 0) + 1 }));
+      notifyNewOrderOnce(o, role);
     });
+
     s.on('order:update', (o) => {
+      seenOrdersRef.current.add(o.id);
       if (role === 'rider' && o.riderId !== user.id) {
         set((d) => ({ orders: (d.orders || []).filter((x) => x.id !== o.id) }));
         return;
@@ -54,9 +122,10 @@ export function LiveProvider({ children }) {
           chime('done');
           toast.success(`Order #${o.code} is ready ${o.tableName ? `for ${o.tableName}` : ''}`);
         }
-        return { ...d, orders: upsert(d.orders, o) };
+        return { ...d, orders: upsert(d.orders, o), financeRev: (d.financeRev || 0) + 1 };
       });
     });
+
     s.on('order:delay', (x) => {
       if (!['admin', 'manager', 'waiter'].includes(role)) return;
       chime('alert');
@@ -73,24 +142,47 @@ export function LiveProvider({ children }) {
     s.on('menu:update', (m) => set(() => m));
     s.on('deals:update', (dl) => set(() => dl));
     s.on('settings:update', (st) => set(() => ({ settings: st })));
-    s.on('inventory:update', (i) => set((d) => (d.inventory ? { inventory: upsert(d.inventory, i) } : {})));
+    s.on('inventory:update', (i) => set((d) => (d.inventory ? { inventory: upsert(d.inventory, i), erpRev: (d.erpRev || 0) + 1 } : {})));
+    s.on('inventory:delete', ({ id }) => set((d) => (d.inventory ? { inventory: d.inventory.filter((x) => x.id !== id), erpRev: (d.erpRev || 0) + 1 } : {})));
+    s.on('erp:update', () => set((d) => ({ erpRev: (d.erpRev || 0) + 1 })));
     s.on('inventory:low', (i) => {
       set((d) => (d.inventory ? { inventory: upsert(d.inventory, i) } : {}));
       toast(`Low stock: ${i.name} (${i.stock} ${i.unit})`);
     });
-    s.on('users:update', (u) => set((d) => ({ users: upsert(d.users, u) })));
+    s.on('users:update', (u) => set((d) => ({ users: upsert(d.users, u), financeRev: (d.financeRev || 0) + 1 })));
     s.on('rider:update', (u) => set((d) => ({ users: upsert(d.users, u), ...(d.me && d.me.id === u.id ? { me: { ...d.me, ...u } } : {}) })));
     s.on('rider:location', ({ riderId, location, riderStatus }) => set((d) => ({ users: upsert(d.users, { id: riderId, location, riderStatus }) })));
-    s.on('feedback:new', (f) => toast(`New ${f.rating}/5 feedback ${f.tableName ? `from ${f.tableName}` : ''}`));
+    s.on('finance:update', () => set((d) => ({ financeRev: (d.financeRev || 0) + 1 })));
+    s.on('customer:update', () => set((d) => ({ crmRev: (d.crmRev || 0) + 1 })));
+    s.on('feedback:new', (f) => {
+      set((d) => ({ crmRev: (d.crmRev || 0) + 1 }));
+      toast(`New ${f.rating}/5 feedback ${f.tableName ? `from ${f.tableName}` : ''}`);
+    });
     s.on('delivery:assigned', (o) => {
+      seenOrdersRef.current.add(o.id);
       set((d) => ({ orders: upsert(d.orders, o) }));
       chime('new');
       toast(`New delivery assigned · #${o.code}`);
     });
     s.on('delivery:unassigned', ({ id }) => set((d) => ({ orders: (d.orders || []).filter((x) => x.id !== id) })));
 
-    return () => s.disconnect();
-  }, [user, refresh]);
+    // Sync immediately on tab focus/visibility + lightweight 3s background safety-net sync
+    const onVisible = () => {
+      if (document.visibilityState === 'visible') refresh({ silent: true });
+    };
+    window.addEventListener('focus', onVisible);
+    document.addEventListener('visibilitychange', onVisible);
+    const pollId = setInterval(() => {
+      if (document.visibilityState === 'visible') refresh({ silent: true });
+    }, 3000);
+
+    return () => {
+      window.removeEventListener('focus', onVisible);
+      document.removeEventListener('visibilitychange', onVisible);
+      clearInterval(pollId);
+      s.disconnect();
+    };
+  }, [user, refresh, notifyNewOrderOnce]);
 
   const value = useMemo(() => ({ ...data, connected, refresh, socket: socketRef, setData }), [data, connected, refresh]);
   return <LiveCtx.Provider value={value}>{children}</LiveCtx.Provider>;

@@ -1,7 +1,25 @@
 const TOKEN_KEY = 'vibedine_token';
 
-export const getToken = () => localStorage.getItem(TOKEN_KEY);
-export const setToken = (t) => (t ? localStorage.setItem(TOKEN_KEY, t) : localStorage.removeItem(TOKEN_KEY));
+// Use sessionStorage first so multiple tabs (e.g. Kitchen + POS + Rider + Admin)
+// in the same browser maintain independent role sessions without overwriting each other.
+export const getToken = () => sessionStorage.getItem(TOKEN_KEY) || localStorage.getItem(TOKEN_KEY);
+
+export const lockTabToken = (t) => {
+  if (t) sessionStorage.setItem(TOKEN_KEY, t);
+};
+
+export const setToken = (t) => {
+  if (t) {
+    sessionStorage.setItem(TOKEN_KEY, t);
+    localStorage.setItem(TOKEN_KEY, t);
+  } else {
+    const prev = sessionStorage.getItem(TOKEN_KEY);
+    sessionStorage.removeItem(TOKEN_KEY);
+    if (!prev || localStorage.getItem(TOKEN_KEY) === prev) {
+      localStorage.removeItem(TOKEN_KEY);
+    }
+  }
+};
 
 async function request(method, url, body) {
   const headers = { 'Content-Type': 'application/json' };

@@ -30,7 +30,7 @@ export default function POS() {
     if (!m.available) return toast.error(`${m.name} is sold out`);
     setCart((c) => {
       const ex = c.find((x) => x.menuId === m.id);
-      return ex ? c.map((x) => (x.menuId === m.id ? { ...x, qty: x.qty + 1 } : x)) : [...c, { menuId: m.id, categoryId: m.categoryId, name: m.name, price: m.price, qty: 1, notes: '' }];
+      return ex ? c.map((x) => (x.menuId === m.id ? { ...x, qty: x.qty + 1 } : x)) : [...c, { menuId: m.id, categoryId: m.categoryId, image: m.image, name: m.name, price: m.price, qty: 1, notes: '' }];
     });
   };
   const qty = (id, d) => setCart((c) => c.map((x) => (x.menuId === id ? { ...x, qty: x.qty + d } : x)).filter((x) => x.qty > 0));
@@ -66,12 +66,12 @@ export default function POS() {
   return (
     <div>
       <PageHeader title="Point of Sale" icon={Calculator} sub="Fast counter & waiter ordering — goes straight to the kitchen screen." />
-      <div className="grid xl:grid-cols-[1fr_420px] gap-5">
-        <div>
-          <div className="flex flex-wrap gap-3 mb-4">
-            <div className="relative">
+      <div className="grid lg:grid-cols-[minmax(0,1fr)_340px] xl:grid-cols-[minmax(0,1fr)_370px] gap-4 items-start">
+        <div className="min-w-0">
+          <div className="space-y-3 mb-4">
+            <div className="relative w-full sm:max-w-xs">
               <Search size={16} className="absolute left-3 top-3 text-ink-mute" />
-              <input className="input !pl-9 !w-60" placeholder="Search menu..." value={q} onChange={(e) => setQ(e.target.value)} />
+              <input className="input !pl-9" placeholder="Search menu..." value={q} onChange={(e) => setQ(e.target.value)} />
             </div>
             <Segmented
               value={cat}
@@ -82,26 +82,29 @@ export default function POS() {
               ]}
             />
           </div>
-          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3">
+          <div className="grid grid-cols-2 sm:grid-cols-3 2xl:grid-cols-4 gap-3">
             {menu.map((m) => (
-              <button key={m.id} onClick={() => add(m)} className={`card-solid p-4 text-left hover:-translate-y-0.5 transition relative ${!m.available && 'opacity-40 grayscale'}`}>
-                {m.image ? (
-                  <img src={m.image} alt={m.name} className="h-16 w-full rounded-2xl object-cover border border-lav-100" />
-                ) : (
-                  <div className="h-12 w-12 rounded-2xl bg-lav-50 text-lav-600 grid place-items-center">
-                    <CategoryIcon categoryId={m.categoryId} size={22} />
-                  </div>
+              <button key={m.id} onClick={() => add(m)} className={`card-solid p-3 text-left hover:-translate-y-0.5 transition relative flex flex-col ${!m.available && 'opacity-40 grayscale'}`}>
+                <div className="aspect-square w-full bg-[#f5f7fc] rounded-xl border border-[#374a84]/10 overflow-hidden flex items-center justify-center p-1.5">
+                  {m.image ? (
+                    <img src={m.image} alt={m.name} className="h-full w-full object-contain rounded-lg" />
+                  ) : (
+                    <CategoryIcon categoryId={m.categoryId} size={28} className="text-[#374a84]" />
+                  )}
+                </div>
+                <p className="font-semibold text-sm text-[#28396b] mt-2.5 leading-snug line-clamp-2">{m.name}</p>
+                {m.description && (
+                  <p className="text-xs text-ink-mute mt-1 leading-snug line-clamp-2 flex-1">{m.description}</p>
                 )}
-                <p className="font-bold mt-2.5 leading-tight">{m.name}</p>
-                <p className="text-sm font-extrabold text-lav-600 mt-1">{money(m.price, cur)}</p>
-                {!m.available && <span className="absolute top-3 right-3 chip bg-red-50 text-red-500">Sold out</span>}
-                {cart.find((c) => c.menuId === m.id) && <span className="absolute top-3 right-3 h-7 w-7 rounded-full bg-ink text-white grid place-items-center text-xs font-bold">{cart.find((c) => c.menuId === m.id).qty}</span>}
+                <p className="text-sm font-bold text-[#374a84] mt-1.5">{money(m.price, cur)}</p>
+                {!m.available && <span className="absolute top-2.5 right-2.5 chip bg-red-50 text-red-500">Sold out</span>}
+                {cart.find((c) => c.menuId === m.id) && <span className="absolute top-2.5 right-2.5 h-7 w-7 rounded-full bg-[#374a84] text-white grid place-items-center text-xs font-bold shadow-sm">{cart.find((c) => c.menuId === m.id).qty}</span>}
               </button>
             ))}
           </div>
         </div>
 
-        <div className="card p-5 h-fit xl:sticky xl:top-20 space-y-4">
+        <div className="card p-4 h-fit lg:sticky lg:top-20 space-y-3.5 min-w-0">
           <Segmented
             value={type}
             onChange={setType}
@@ -131,7 +134,7 @@ export default function POS() {
                     <MapView
                       height={170} center={s.location || { lat: 31.52, lng: 74.35 }} fit={false} zoom={13}
                       onPick={(loc) => setCustomer((c) => ({ ...c, location: loc }))}
-                      markers={[{ id: 'hq', position: s.location, kind: 'restaurant', ring: '#a083ff', size: 34 }, customer.location && { id: 'drop', position: customer.location, kind: 'home', ring: '#ff8a5c', size: 34 }].filter(Boolean)}
+                      markers={[{ id: 'hq', position: s.location, kind: 'restaurant', ring: '#274393', size: 34 }, customer.location && { id: 'drop', position: customer.location, kind: 'home', ring: '#c44329', size: 34 }].filter(Boolean)}
                     />
                   </div>
                 </>
@@ -141,14 +144,18 @@ export default function POS() {
 
           <div className="space-y-2 max-h-64 overflow-y-auto">
             {cart.map((i) => (
-              <div key={i.menuId} className="bg-lav-50 rounded-2xl p-2.5">
+              <div key={i.menuId} className="bg-lav-50 rounded-xl p-2.5">
                 <div className="flex items-center gap-2">
-                  <CategoryIcon categoryId={i.categoryId} size={16} className="text-lav-600 shrink-0" />
-                  <span className="flex-1 text-sm font-bold">{i.name}</span>
+                  {i.image ? (
+                    <img src={i.image} alt={i.name} className="h-10 w-10 rounded-lg object-contain bg-white border border-[#374a84]/15 shrink-0 p-0.5" />
+                  ) : (
+                    <CategoryIcon categoryId={i.categoryId} size={16} className="text-lav-600 shrink-0" />
+                  )}
+                  <span className="flex-1 text-sm font-semibold leading-tight min-w-0 truncate">{i.name}</span>
                   <button className="btn-ghost btn-sm !p-1.5" onClick={() => qty(i.menuId, -1)}>{i.qty === 1 ? <Trash2 size={12} /> : <Minus size={12} />}</button>
                   <span className="w-5 text-center font-bold text-sm">{i.qty}</span>
                   <button className="btn-ghost btn-sm !p-1.5" onClick={() => qty(i.menuId, 1)}><Plus size={12} /></button>
-                  <span className="w-20 text-right text-sm font-bold">{money(i.price * i.qty, cur)}</span>
+                  <span className="w-16 text-right text-sm font-bold shrink-0">{money(i.price * i.qty, cur)}</span>
                 </div>
                 <input className="mt-1.5 w-full bg-transparent text-xs outline-none placeholder:text-ink-mute px-1" placeholder="+ note (no onions, extra spicy...)" value={i.notes}
                   onChange={(e) => setCart((c) => c.map((x) => (x.menuId === i.menuId ? { ...x, notes: e.target.value } : x)))} />

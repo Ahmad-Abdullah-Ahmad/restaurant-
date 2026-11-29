@@ -2,12 +2,12 @@ import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { io } from 'socket.io-client';
 import toast from 'react-hot-toast';
-import { Plus, Minus, Trash2, Bike, ShoppingBag, MapPin, Tag } from 'lucide-react';
+import { Plus, Minus, Trash2, Bike, ShoppingBag, MapPin, Tag, Search, ArrowRight } from 'lucide-react';
 import { api } from '../../lib/api';
 import { useTick } from '../../lib/live';
 import { money, dealState } from '../../lib/utils';
-import { Segmented, Spinner } from '../../components/ui';
-import { BrandMark, CategoryIcon } from '../../components/Icons';
+import { Segmented, Spinner, Modal, Field } from '../../components/ui';
+import { BrandMark, CategoryIcon, YdcWordmark } from '../../components/Icons';
 import MapView from '../../components/MapView';
 import DealsSlider from '../../components/DealsSlider';
 
@@ -21,16 +21,40 @@ export default function OnlineOrder() {
   const [customer, setCustomer] = useState({ name: '', phone: '', address: '', location: null });
   const [notes, setNotes] = useState('');
   const [busy, setBusy] = useState(false);
+  const [trackOpen, setTrackOpen] = useState(false);
+  const [trackCode, setTrackCode] = useState('');
+  const [trackBusy, setTrackBusy] = useState(false);
+  const [recentOrders, setRecentOrders] = useState(() => {
+    try { return JSON.parse(localStorage.getItem('ydc_recent_orders') || '[]'); } catch { return []; }
+  });
 
   useEffect(() => {
-    api.get('/public/info').then((d) => {
-      setInfo(d);
-      const hq = d.settings.location;
-      setCustomer((c) => ({ ...c, location: { lat: hq.lat + 0.008, lng: hq.lng + 0.007 } }));
+    const syncInfo = (initPin = false) => {
+      api.get('/public/info').then((d) => {
+        setInfo(d);
+        if (initPin) {
+          const hq = d.settings.location;
+          setCustomer((c) => ({ ...c, location: c.location || { lat: hq.lat + 0.008, lng: hq.lng + 0.007 } }));
+        }
+      }).catch(() => {});
+    };
+    syncInfo(true);
+    const sock = io('/', { transports: ['polling', 'websocket'] });
+    let didConnect = false;
+    sock.on('connect', () => {
+      if (didConnect) syncInfo(false);
+      didConnect = true;
     });
-    const sock = io('/', { transports: ['websocket', 'polling'] });
-    sock.on('deals:update', (dl) => setInfo((prev) => (prev ? { ...prev, deals: dl } : prev)));
-    return () => sock.disconnect();
+    sock.on('menu:update', (m) => setInfo((prev) => (prev ? { ...prev, ...m } : prev)));
+    sock.on('deals:update', (dl) => setInfo((prev) => (prev ? { ...prev, ...(Array.isArray(dl) ? { deals: dl } : dl) } : prev)));
+    sock.on('settings:update', (st) => setInfo((prev) => (prev ? { ...prev, settings: st } : prev)));
+    const poll = setInterval(() => {
+      if (document.visibilityState === 'visible') syncInfo(false);
+    }, 4000);
+    return () => {
+      clearInterval(poll);
+      sock.disconnect();
+    };
   }, []);
 
   if (!info) return <Spinner />;
@@ -43,11 +67,11 @@ export default function OnlineOrder() {
     .sort((a, b) => (a.st.status === 'live' ? -1 : 1) - (b.st.status === 'live' ? -1 : 1));
   const add = (m) => setCart((c) => {
     const ex = c.find((x) => x.key === `m:${m.id}`);
-    return ex ? c.map((x) => (x.key === `m:${m.id}` ? { ...x, qty: x.qty + 1 } : x)) : [...c, { key: `m:${m.id}`, menuId: m.id, categoryId: m.categoryId, name: m.name, price: m.price, qty: 1 }];
+    return ex ? c.map((x) => (x.key === `m:${m.id}` ? { ...x, qty: x.qty + 1 } : x)) : [...c, { key: `m:${m.id}`, menuId: m.id, categoryId: m.categoryId, image: m.image, name: m.name, price: m.price, qty: 1 }];
   });
   const addDeal = (d) => setCart((c) => {
     const ex = c.find((x) => x.key === `d:${d.id}`);
-    return ex ? c.map((x) => (x.key === `d:${d.id}` ? { ...x, qty: x.qty + 1 } : x)) : [...c, { key: `d:${d.id}`, dealId: d.id, name: d.title, price: d.dealPrice, qty: 1 }];
+    return ex ? c.map((x) => (x.key === `d:${d.id}` ? { ...x, qty: x.qty + 1 } : x)) : [...c, { key: `d:${d.id}`, dealId: d.id, image: d.image, name: d.title, price: d.dealPrice, qty: 1 }];
   });
   const mod = (key, d) => setCart((c) => c.map((x) => (x.key === key ? { ...x, qty: x.qty + d } : x)).filter((x) => x.qty > 0));
   const sub = cart.reduce((a, i) => a + i.price * i.qty, 0);
@@ -62,6 +86,9 @@ export default function OnlineOrder() {
       const res = await api.post('/public/online-order', {
         type, items: cart.map(({ menuId, dealId, qty }) => (dealId ? { dealId, qty } : { menuId, qty })), customer, notes,
       });
+      const updated = [{ id: res.id, code: res.code, publicToken: res.publicToken, at: new Date().toISOString() }, ...recentOrders.filter((x) => x.id !== res.id)].slice(0, 5);
+      setRecentOrders(updated);
+      try { localStorage.setItem('ydc_recent_orders', JSON.stringify(updated)); } catch { /* ignore */ }
       toast.success(`Order #${res.code} placed — redirecting to live tracker`);
       nav(`/track/${res.id}?t=${res.publicToken}`);
     } catch (e) {
@@ -71,27 +98,59 @@ export default function OnlineOrder() {
     }
   };
 
+  const lookupTrack = async (e) => {
+    e?.preventDefault?.();
+    const cleaned = trackCode.trim();
+    if (!cleaned) return toast.error('Enter your order number (e.g. 1068)');
+    setTrackBusy(true);
+    try {
+      const res = await api.get(`/public/track?q=${encodeURIComponent(cleaned)}`);
+      setTrackOpen(false);
+      setTrackCode('');
+      nav(`/track/${res.id}?t=${res.publicToken}`);
+    } catch (err) {
+      toast.error(err.message);
+    } finally {
+      setTrackBusy(false);
+    }
+  };
+
   return (
-    <div className="min-h-screen max-w-6xl mx-auto p-4 md:p-8">
-      <header className="flex flex-wrap items-center justify-between gap-3 mb-6">
-        <div className="flex items-center gap-3">
-          <div className="h-12 w-12 rounded-2xl bg-gradient-to-br from-lav-400 via-lav-500 to-bubble-400 text-white grid place-items-center shadow-soft">
-            <BrandMark size={22} />
-          </div>
-          <div>
-            <h1 className="font-display text-3xl font-extrabold leading-none">{s.restaurantName}</h1>
-            <p className="text-xs font-bold text-ink-mute mt-1">{s.tagline} · Online Ordering</p>
-          </div>
+    <div className="min-h-screen w-full overflow-x-hidden flex flex-col">
+      <header className="sticky top-0 z-[500] w-full backdrop-blur-xl bg-white/95 border-b border-[#374a84]/15 px-4 md:px-8 py-3 flex flex-wrap items-center justify-between gap-3">
+        <div className="flex items-center gap-3.5">
+          <YdcWordmark height={34} />
+          <span className="text-xs font-semibold uppercase tracking-wider text-ink-mute pl-3 border-l border-[#374a84]/20">Online Ordering</span>
         </div>
-        <Segmented
-          value={type}
-          onChange={setType}
-          options={[
-            { value: 'delivery', label: <><Bike size={14} /> Delivery</> },
-            { value: 'takeaway', label: <><ShoppingBag size={14} /> Takeaway</> },
-          ]}
-        />
+        <div className="flex flex-wrap items-center gap-2">
+          {recentOrders[0] && (
+            <button
+              type="button"
+              onClick={() => nav(`/track/${recentOrders[0].id}?t=${recentOrders[0].publicToken}`)}
+              className="btn-lav btn-sm"
+            >
+              Track #{recentOrders[0].code} <ArrowRight size={13} />
+            </button>
+          )}
+          <button
+            type="button"
+            onClick={() => setTrackOpen(true)}
+            className="btn-ghost btn-sm"
+          >
+            <Search size={14} /> Track Order
+          </button>
+          <Segmented
+            value={type}
+            onChange={setType}
+            options={[
+              { value: 'delivery', label: <><Bike size={14} /> Delivery</> },
+              { value: 'takeaway', label: <><ShoppingBag size={14} /> Takeaway</> },
+            ]}
+          />
+        </div>
       </header>
+
+      <div className="w-full max-w-7xl mx-auto px-4 py-5 md:px-6 flex-1">
 
       {/* TOP SLIDING DEALS BAR */}
       {visibleDeals.length > 0 && (
@@ -106,8 +165,8 @@ export default function OnlineOrder() {
         </div>
       )}
 
-      <div className="grid lg:grid-cols-[1fr_400px] gap-6">
-        <div className="space-y-5">
+      <div className="grid lg:grid-cols-[minmax(0,1fr)_360px] gap-5 items-start">
+        <div className="space-y-5 min-w-0">
           <Segmented
             value={cat}
             onChange={setCat}
@@ -116,36 +175,73 @@ export default function OnlineOrder() {
               ...info.categories.map((c) => ({ value: c.id, label: <><CategoryIcon categoryId={c.id} size={13} /> {c.name}</> })),
             ]}
           />
-          <div className="grid sm:grid-cols-2 gap-3">
-            {menu.map((m) => (
-              <div key={m.id} className="card p-4 flex items-center gap-3">
-                {m.image ? (
-                  <img src={m.image} alt={m.name} className="h-16 w-16 rounded-2xl object-cover border border-lav-100 shrink-0 shadow-sm" />
-                ) : (
-                  <div className="h-14 w-14 rounded-2xl bg-lav-50 text-lav-600 grid place-items-center shrink-0">
-                    <CategoryIcon categoryId={m.categoryId} size={24} />
-                  </div>
-                )}
-                <div className="flex-1 min-w-0">
-                  <p className="font-extrabold">{m.name}</p>
-                  <p className="text-xs text-ink-soft line-clamp-2">{m.description}</p>
-                  <div className="flex justify-between items-center mt-2">
-                    <span className="font-display font-extrabold text-lav-600">{money(m.price, cur)}</span>
-                    <button className="btn-lav btn-sm" onClick={() => add(m)}>+ Add</button>
-                  </div>
-                </div>
-              </div>
-            ))}
+          <div className="space-y-7">
+            {info.categories
+              .filter((c) => cat === 'all' || c.id === cat)
+              .map((c) => {
+                const catItems = menu.filter((m) => m.categoryId === c.id);
+                if (!catItems.length) return null;
+                const isAddons = c.id === 'c_addons';
+                const isCravings = c.id === 'c_cravings';
+                return (
+                  <section key={c.id} className={isAddons ? 'rounded-2xl bg-[#374a84] text-white p-5 space-y-3 shadow-soft' : 'space-y-3'}>
+                    {isCravings ? (
+                      <img src="/ydc/cravings-banner.png" alt="Your Daily Cravings" className="w-full max-w-xl h-auto max-h-28 object-contain mx-auto" />
+                    ) : isAddons ? (
+                      <h2 className="font-display text-3xl uppercase tracking-[0.06em] text-white text-center font-medium">Add Ons</h2>
+                    ) : (
+                      <h2 className="ydc-heading text-3xl">{c.name}</h2>
+                    )}
+                    <div className="grid sm:grid-cols-2 gap-3">
+                      {catItems.map((m) => (
+                        <div
+                          key={m.id}
+                          className={
+                            isAddons
+                              ? 'rounded-xl bg-white/10 border border-white/15 p-3.5 flex items-center gap-3 text-white'
+                              : 'card p-4 flex items-center gap-3.5'
+                          }
+                        >
+                          {m.image ? (
+                            <div className="h-20 w-20 rounded-xl bg-[#f5f7fc] border border-[#374a84]/15 shrink-0 p-1 flex items-center justify-center">
+                              <img src={m.image} alt={m.name} className="h-full w-full object-contain rounded-lg" />
+                            </div>
+                          ) : (
+                            <div className="h-20 w-20 rounded-xl bg-lav-50 text-[#374a84] grid place-items-center shrink-0">
+                              <CategoryIcon categoryId={m.categoryId} size={24} />
+                            </div>
+                          )}
+                          <div className="flex-1 min-w-0">
+                            <p className={`font-semibold leading-tight ${isAddons ? 'text-white' : 'text-[#28396b]'}`}>{m.name}</p>
+                            <p className={`text-xs mt-0.5 line-clamp-2 ${isAddons ? 'text-white/80' : 'text-ink-mute'}`}>{m.description}</p>
+                            <div className="flex justify-between items-center mt-2">
+                              <span className={`font-sans font-bold ${isAddons ? 'text-white' : 'text-[#374a84]'}`}>{money(m.price, cur)}</span>
+                              <button className={isAddons ? 'btn-sm btn bg-white text-[#374a84] hover:bg-lav-50' : 'btn-lav btn-sm'} onClick={() => add(m)}>+ Add</button>
+                            </div>
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                  </section>
+                );
+              })}
+            <p className="text-xs italic text-ink-mute text-right">*All prices are exclusive of applicable taxes.</p>
           </div>
         </div>
 
-        <div className="card p-5 h-fit lg:sticky lg:top-6 space-y-4">
+        <div className="card p-4 md:p-5 h-fit lg:sticky lg:top-6 space-y-4 min-w-0">
           <h3 className="font-display text-xl font-extrabold flex items-center gap-2"><ShoppingBag size={18} className="text-lav-600" /> Your Bag</h3>
-          <div className="space-y-2 max-h-52 overflow-y-auto">
+          <div className="space-y-2 max-h-56 overflow-y-auto">
             {cart.map((i) => (
-              <div key={i.key} className="flex items-center gap-2 bg-lav-50 rounded-2xl p-2.5 text-sm">
-                {i.dealId ? <Tag size={15} className="text-lav-600 shrink-0" /> : <CategoryIcon categoryId={i.categoryId} size={15} className="text-lav-600 shrink-0" />}
-                <span className="flex-1 font-bold">{i.name}</span>
+              <div key={i.key} className="flex items-center gap-2 bg-lav-50 rounded-xl p-2 text-sm">
+                {i.image ? (
+                  <img src={i.image} alt={i.name} className="h-10 w-10 rounded-lg object-contain bg-white border border-[#374a84]/15 shrink-0 p-0.5" />
+                ) : i.dealId ? (
+                  <Tag size={15} className="text-lav-600 shrink-0" />
+                ) : (
+                  <CategoryIcon categoryId={i.categoryId} size={15} className="text-lav-600 shrink-0" />
+                )}
+                <span className="flex-1 font-semibold min-w-0 truncate">{i.name}</span>
                 <button onClick={() => mod(i.key, -1)} className="btn-ghost btn-sm !p-1">{i.qty === 1 ? <Trash2 size={12} /> : <Minus size={12} />}</button>
                 <span className="font-bold w-4 text-center">{i.qty}</span>
                 <button onClick={() => mod(i.key, 1)} className="btn-ghost btn-sm !p-1"><Plus size={12} /></button>
@@ -166,7 +262,7 @@ export default function OnlineOrder() {
                     height={190} center={s.location} fit={false} zoom={13}
                     onPick={(loc) => setCustomer((c) => ({ ...c, location: loc }))}
                     markers={[
-                      { id: 'hq', position: s.location, kind: 'restaurant', ring: '#a083ff', size: 34 },
+                      { id: 'hq', position: s.location, kind: 'restaurant', ring: '#274393', size: 34 },
                       customer.location && { id: 'drop', position: customer.location, kind: 'home', ring: '#ff8a5c', size: 36 },
                     ].filter(Boolean)}
                   />
@@ -187,6 +283,53 @@ export default function OnlineOrder() {
           </button>
         </div>
       </div>
+      </div>
+
+      <Modal
+        open={trackOpen}
+        onClose={() => setTrackOpen(false)}
+        title="Track Your Order"
+        footer={
+          <>
+            <button type="button" className="btn-ghost" onClick={() => setTrackOpen(false)}>Cancel</button>
+            <button type="button" className="btn-primary" disabled={trackBusy} onClick={lookupTrack}>
+              {trackBusy ? 'Searching...' : <>Track Live <ArrowRight size={15} /></>}
+            </button>
+          </>
+        }
+      >
+        <form onSubmit={lookupTrack} className="space-y-4">
+          <Field label="Order Number / Order ID">
+            <input
+              className="input"
+              autoFocus
+              value={trackCode}
+              onChange={(e) => setTrackCode(e.target.value)}
+              placeholder="e.g. 1068 or #1068"
+            />
+          </Field>
+          {recentOrders.length > 0 && (
+            <div className="space-y-2">
+              <p className="label !mb-0">Your recent orders</p>
+              <div className="flex flex-wrap gap-2">
+                {recentOrders.map((ro) => (
+                  <button
+                    key={ro.id}
+                    type="button"
+                    onClick={() => {
+                      setTrackOpen(false);
+                      nav(`/track/${ro.id}?t=${ro.publicToken}`);
+                    }}
+                    className="btn-lav btn-sm"
+                  >
+                    Order #{ro.code} <ArrowRight size={13} />
+                  </button>
+                ))}
+              </div>
+            </div>
+          )}
+        </form>
+      </Modal>
     </div>
   );
 }

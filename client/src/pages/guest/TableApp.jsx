@@ -10,7 +10,7 @@ import { api } from '../../lib/api';
 import { useTick } from '../../lib/live';
 import { money, STATUS, mmss, timeAgo, chime, dealState, countdownText } from '../../lib/utils';
 import { Modal, Empty, Spinner, StatusBadge } from '../../components/ui';
-import { BrandMark, CategoryIcon, RequestIcon } from '../../components/Icons';
+import { BrandMark, CategoryIcon, RequestIcon, YdcWordmark } from '../../components/Icons';
 import Games from './Games';
 import SpotifyBox from './SpotifyBox';
 import MapView from '../../components/MapView';
@@ -53,19 +53,30 @@ export default function TableApp() {
   const [fbRes, setFbRes] = useState(null);
 
   useEffect(() => {
-    Promise.all([
-      api.get('/public/info'),
-      api.get(`/public/table/${tableId}?token=${encodeURIComponent(token)}`),
-    ])
-      .then(([inf, tb]) => {
-        setInfo(inf);
-        setTable(tb.table);
-        setOrders(tb.orders || []);
-        setRequests(tb.requests || []);
-      })
-      .catch((e) => setErr(e.message));
+    const syncTable = (initial = false) => {
+      Promise.all([
+        api.get('/public/info'),
+        api.get(`/public/table/${tableId}?token=${encodeURIComponent(token)}`),
+      ])
+        .then(([inf, tb]) => {
+          setInfo(inf);
+          setTable(tb.table);
+          setOrders(tb.orders || []);
+          setRequests(tb.requests || []);
+        })
+        .catch((e) => {
+          if (initial) setErr(e.message);
+        });
+    };
 
-    const s = io({ auth: { tableId, tableToken: token }, transports: ['websocket', 'polling'] });
+    syncTable(true);
+
+    const s = io('/', { auth: { tableId, tableToken: token }, transports: ['polling', 'websocket'] });
+    let didConnect = false;
+    s.on('connect', () => {
+      if (didConnect) syncTable(false);
+      didConnect = true;
+    });
     const upsert = (list, item) => {
       const i = list.findIndex((x) => x.id === item.id);
       if (i === -1) return [...list, item];
@@ -99,8 +110,17 @@ export default function TableApp() {
       if (r.status === 'resolved') toast.success(`${r.label} completed`);
     });
     s.on('menu:update', (m) => setInfo((prev) => (prev ? { ...prev, ...m } : prev)));
-    s.on('deals:update', (dl) => setInfo((prev) => (prev ? { ...prev, ...dl } : prev)));
-    return () => s.disconnect();
+    s.on('deals:update', (dl) => setInfo((prev) => (prev ? { ...prev, ...(Array.isArray(dl) ? { deals: dl } : dl) } : prev)));
+    s.on('settings:update', (st) => setInfo((prev) => (prev ? { ...prev, settings: st } : prev)));
+
+    const poll = setInterval(() => {
+      if (document.visibilityState === 'visible') syncTable(false);
+    }, 4000);
+
+    return () => {
+      clearInterval(poll);
+      s.disconnect();
+    };
   }, [tableId, token]);
 
   const s = info?.settings || {};
@@ -115,13 +135,13 @@ export default function TableApp() {
     if (!m.available) return;
     setCart((c) => {
       const ex = c.find((x) => x.key === `m:${m.id}`);
-      return ex ? c.map((x) => (x.key === `m:${m.id}` ? { ...x, qty: x.qty + 1 } : x)) : [...c, { key: `m:${m.id}`, menuId: m.id, categoryId: m.categoryId, name: m.name, price: m.price, qty: 1, notes: '' }];
+      return ex ? c.map((x) => (x.key === `m:${m.id}` ? { ...x, qty: x.qty + 1 } : x)) : [...c, { key: `m:${m.id}`, menuId: m.id, categoryId: m.categoryId, image: m.image, name: m.name, price: m.price, qty: 1, notes: '' }];
     });
   };
   const addDeal = (d) => {
     setCart((c) => {
       const ex = c.find((x) => x.key === `d:${d.id}`);
-      return ex ? c.map((x) => (x.key === `d:${d.id}` ? { ...x, qty: x.qty + 1 } : x)) : [...c, { key: `d:${d.id}`, dealId: d.id, name: d.title, price: d.dealPrice, qty: 1, notes: '' }];
+      return ex ? c.map((x) => (x.key === `d:${d.id}` ? { ...x, qty: x.qty + 1 } : x)) : [...c, { key: `d:${d.id}`, dealId: d.id, image: d.image, name: d.title, price: d.dealPrice, qty: 1, notes: '' }];
     });
   };
   const modCart = (key, d) => setCart((c) => c.map((x) => (x.key === key ? { ...x, qty: x.qty + d } : x)).filter((x) => x.qty > 0));
@@ -198,18 +218,13 @@ export default function TableApp() {
   const hasDelay = activeOrders.some((o) => o.delay);
 
   return (
-    <div className="min-h-screen max-w-xl mx-auto pb-28">
-      <header className="sticky top-0 z-[400] backdrop-blur-xl bg-[#faf8ff]/80 border-b border-white px-4 py-3 flex items-center justify-between gap-2">
-        <div className="flex items-center gap-2.5">
-          <div className="h-10 w-10 rounded-2xl bg-gradient-to-br from-lav-400 via-lav-500 to-bubble-400 text-white grid place-items-center shadow-sm">
-            <BrandMark size={18} />
-          </div>
-          <div>
-            <p className="font-display text-lg font-extrabold leading-none">{s.restaurantName}</p>
-            <p className="text-[11px] font-bold text-ink-mute mt-0.5">{table.name} · {table.zone}</p>
-          </div>
+    <div className="min-h-screen w-full pb-28">
+      <header className="sticky top-0 z-[400] w-full backdrop-blur-xl bg-white/95 border-b border-[#374a84]/15 px-3 sm:px-6 py-2.5 sm:py-3 flex items-center justify-between gap-2">
+        <div className="flex items-center gap-2 min-w-0">
+          <YdcWordmark height={28} />
+          <span className="text-[11px] font-semibold text-ink-mute pl-2 border-l border-[#374a84]/20 truncate">{table.name} · {table.zone}</span>
         </div>
-        <div className="flex items-center gap-1.5">
+        <div className="flex items-center gap-1.5 shrink-0">
           {s.wifi && (
             <button onClick={() => toast(`Wi-Fi: ${s.wifi}`)} className="btn-ghost btn-sm !p-2" title="Guest Wi-Fi">
               <Wifi size={15} />
@@ -231,7 +246,7 @@ export default function TableApp() {
         </button>
       )}
 
-      <div className="p-4">
+      <div className="max-w-xl mx-auto p-4">
         {tab === 'menu' && (
           <div className="space-y-4">
             {/* TOP SLIDING DEALS BAR (SHOWN FIRST IN CUSTOMER MENU) */}
@@ -246,57 +261,93 @@ export default function TableApp() {
               />
             )}
 
-            <div className="card p-4 bg-gradient-to-r from-lav-100 via-bubble-50 to-peach-100">
-              <p className="text-xs font-extrabold uppercase tracking-wider text-lav-600">{s.tagline}</p>
-              <h2 className="font-display text-2xl font-extrabold mt-0.5">Explore the menu</h2>
-              <input className="input mt-3 !py-2" placeholder="Search burgers, pizza, drinks..." value={q} onChange={(e) => setQ(e.target.value)} />
+            <div className="card p-4 bg-white border-[#374a84]/20">
+              <div>
+                <h2 className="ydc-heading text-3xl">Menu</h2>
+                <p className="text-xs italic text-ink-mute mt-1.5 leading-relaxed">
+                  Choose your blend — <b className="not-italic font-semibold text-[#374a84]">House Blend:</b> Medium Dark Roast · <b className="not-italic font-semibold text-[#374a84]">Single Origin:</b> Medium Roast
+                </p>
+              </div>
+              <input className="input mt-3 !py-2" placeholder="Search classics, signatures, matcha, desserts..." value={q} onChange={(e) => setQ(e.target.value)} />
             </div>
 
             <div className="flex gap-1.5 overflow-x-auto no-scrollbar pb-1">
-              <button onClick={() => setCat('all')} className={`tab !py-1.5 !px-3 ${cat === 'all' ? 'tab-active' : 'bg-white'}`}>All</button>
+              <button onClick={() => setCat('all')} className={`tab !py-1.5 !px-3 border border-[#374a84]/15 ${cat === 'all' ? 'tab-active' : 'bg-white'}`}>All</button>
               {(info.categories || []).map((c) => (
-                <button key={c.id} onClick={() => setCat(c.id)} className={`tab !py-1.5 !px-3 inline-flex items-center gap-1.5 ${cat === c.id ? 'tab-active' : 'bg-white'}`}>
+                <button key={c.id} onClick={() => setCat(c.id)} className={`tab !py-1.5 !px-3 border border-[#374a84]/15 inline-flex items-center gap-1.5 ${cat === c.id ? 'tab-active' : 'bg-white'}`}>
                   <CategoryIcon categoryId={c.id} size={13} /> {c.name}
                 </button>
               ))}
             </div>
 
-            <div className="grid grid-cols-1 gap-3">
-              {menu.map((m) => {
-                const inCart = cart.find((x) => x.key === `m:${m.id}`);
-                return (
-                  <div key={m.id} className={`card p-4 flex items-center gap-3.5 ${!m.available && 'opacity-50 grayscale'}`}>
-                    {m.image ? (
-                      <img src={m.image} alt={m.name} className="h-16 w-16 rounded-2xl object-cover border border-lav-100 shrink-0 shadow-sm" />
-                    ) : (
-                      <div className="h-16 w-16 rounded-2xl bg-lav-50 text-lav-600 grid place-items-center shrink-0">
-                        <CategoryIcon categoryId={m.categoryId} size={28} />
+            <div className="space-y-6">
+              {(info.categories || [])
+                .filter((c) => cat === 'all' || c.id === cat)
+                .map((c) => {
+                  const catItems = menu.filter((m) => m.categoryId === c.id);
+                  if (!catItems.length) return null;
+                  const isAddons = c.id === 'c_addons';
+                  const isCravings = c.id === 'c_cravings';
+                  return (
+                    <section key={c.id} className={isAddons ? 'rounded-2xl bg-[#374a84] text-white p-4 space-y-3 shadow-soft' : 'space-y-3'}>
+                      {isCravings ? (
+                        <img src="/ydc/cravings-banner.png" alt="Your Daily Cravings" className="w-full h-auto max-h-24 object-contain mx-auto" />
+                      ) : isAddons ? (
+                        <h3 className="font-display text-2xl uppercase tracking-[0.06em] text-white text-center font-medium">Add Ons</h3>
+                      ) : (
+                        <h3 className="ydc-heading text-3xl">{c.name}</h3>
+                      )}
+
+                      <div className="grid grid-cols-1 gap-2.5">
+                        {catItems.map((m) => {
+                          const inCart = cart.find((x) => x.key === `m:${m.id}`);
+                          return (
+                            <div
+                              key={m.id}
+                              className={`${
+                                isAddons
+                                  ? 'rounded-xl bg-white/10 border border-white/15 p-3 flex items-center gap-3 text-white'
+                                  : 'card p-3.5 flex items-center gap-3.5'
+                              } ${!m.available && 'opacity-50 grayscale'}`}
+                            >
+                              {m.image ? (
+                                <div className="h-20 w-20 rounded-xl bg-[#f5f7fc] border border-[#374a84]/15 shrink-0 p-1 flex items-center justify-center">
+                                  <img src={m.image} alt={m.name} className="h-full w-full object-contain rounded-lg" />
+                                </div>
+                              ) : (
+                                <div className="h-20 w-20 rounded-xl bg-lav-50 text-[#374a84] grid place-items-center shrink-0">
+                                  <CategoryIcon categoryId={m.categoryId} size={26} />
+                                </div>
+                              )}
+                              <div className="flex-1 min-w-0">
+                                <div className="flex items-center gap-1.5 flex-wrap">
+                                  <p className={`font-semibold leading-tight ${isAddons ? 'text-white' : 'text-[#28396b]'}`}>{m.name}</p>
+                                  {m.tags?.map((t) => <span key={t} className="chip !py-0.5 bg-[#f3eee9] text-[#374a84]">{t}</span>)}
+                                </div>
+                                <p className={`text-xs mt-0.5 line-clamp-2 ${isAddons ? 'text-white/80' : 'text-ink-mute'}`}>{m.description}</p>
+                                <div className="flex items-center justify-between mt-2">
+                                  <span className={`font-sans text-base font-bold ${isAddons ? 'text-white' : 'text-[#374a84]'}`}>{money(m.price, cur)}</span>
+                                  {!m.available ? (
+                                    <span className="chip bg-red-50 text-red-500">Sold out</span>
+                                  ) : inCart ? (
+                                    <div className={`flex items-center gap-2 rounded-lg px-2 py-1 ${isAddons ? 'bg-white text-[#374a84]' : 'bg-[#374a84] text-white'}`}>
+                                      <button onClick={() => modCart(inCart.key, -1)}><Minus size={14} /></button>
+                                      <span className="text-xs font-bold w-4 text-center">{inCart.qty}</span>
+                                      <button onClick={() => modCart(inCart.key, 1)}><Plus size={14} /></button>
+                                    </div>
+                                  ) : (
+                                    <button onClick={() => addCart(m)} className={isAddons ? 'btn-sm btn bg-white text-[#374a84] hover:bg-lav-50' : 'btn-lav btn-sm'}>+ Add</button>
+                                  )}
+                                </div>
+                              </div>
+                            </div>
+                          );
+                        })}
                       </div>
-                    )}
-                    <div className="flex-1 min-w-0">
-                      <div className="flex items-center gap-1.5 flex-wrap">
-                        <p className="font-extrabold leading-tight">{m.name}</p>
-                        {m.tags?.map((t) => <span key={t} className="chip !py-0.5 bg-butter-100 text-amber-800">{t}</span>)}
-                      </div>
-                      <p className="text-xs text-ink-soft mt-0.5 line-clamp-2">{m.description}</p>
-                      <div className="flex items-center justify-between mt-2">
-                        <span className="font-display font-extrabold text-lav-600">{money(m.price, cur)}</span>
-                        {!m.available ? (
-                          <span className="chip bg-red-50 text-red-500">Sold out</span>
-                        ) : inCart ? (
-                          <div className="flex items-center gap-2 bg-ink text-white rounded-xl px-2 py-1">
-                            <button onClick={() => modCart(inCart.key, -1)}><Minus size={14} /></button>
-                            <span className="text-xs font-extrabold w-4 text-center">{inCart.qty}</span>
-                            <button onClick={() => modCart(inCart.key, 1)}><Plus size={14} /></button>
-                          </div>
-                        ) : (
-                          <button onClick={() => addCart(m)} className="btn-lav btn-sm">+ Add</button>
-                        )}
-                      </div>
-                    </div>
-                  </div>
-                );
-              })}
+                    </section>
+                  );
+                })}
+              <p className="text-[11px] italic text-ink-mute text-right">*All prices are exclusive of applicable taxes.</p>
             </div>
           </div>
         )}
@@ -354,13 +405,20 @@ export default function TableApp() {
                       </div>
                     )}
 
-                    <ul className="space-y-1.5 text-sm">
-                      {o.items.map((i) => (
-                        <li key={i.id} className="flex justify-between">
-                          <span className="inline-flex items-center gap-1.5">{i.qty}x {i.name} {i.done && <Check size={14} className="text-emerald-600" />}</span>
-                          <span className="font-bold">{money(i.price * i.qty, cur)}</span>
-                        </li>
-                      ))}
+                    <ul className="space-y-2 text-sm">
+                      {o.items.map((i) => {
+                        const img = i.image || info?.menu?.find((m) => m.id === i.menuId)?.image;
+                        return (
+                          <li key={i.id} className="flex items-center justify-between gap-2.5">
+                            <span className="inline-flex items-center gap-2 min-w-0">
+                              {img && <img src={img} alt={i.name} className="h-9 w-9 rounded-lg object-contain bg-[#f5f7fc] border border-[#374a84]/15 shrink-0 p-0.5" />}
+                              <span className="truncate font-semibold">{i.qty}x {i.name}</span>
+                              {i.done && <Check size={14} className="text-emerald-600 shrink-0" />}
+                            </span>
+                            <span className="font-bold shrink-0">{money(i.price * i.qty, cur)}</span>
+                          </li>
+                        );
+                      })}
                     </ul>
                     <div className="border-t border-lav-100 pt-2 flex justify-between font-display text-lg font-extrabold">
                       <span>Total</span>
@@ -535,7 +593,7 @@ export default function TableApp() {
                   center={s.location}
                   fit={false}
                   zoom={15}
-                  markers={[{ id: 'hq', position: s.location, kind: 'restaurant', ring: '#a083ff', size: 42, popup: <b>{s.restaurantName}</b> }]}
+                  markers={[{ id: 'hq', position: s.location, kind: 'restaurant', ring: '#274393', size: 42, popup: <b>{s.restaurantName}</b> }]}
                 />
               </div>
             )}
@@ -594,8 +652,14 @@ export default function TableApp() {
           {cart.map((i) => (
             <div key={i.key} className="bg-lav-50 rounded-2xl p-3">
               <div className="flex items-center gap-2">
-                {i.dealId ? <Tag size={16} className="text-lav-600 shrink-0" /> : <CategoryIcon categoryId={i.categoryId} size={16} className="text-lav-600 shrink-0" />}
-                <span className="flex-1 font-bold text-sm">{i.name}</span>
+                {i.image ? (
+                  <img src={i.image} alt={i.name} className="h-10 w-10 rounded-lg object-contain bg-white border border-[#374a84]/15 shrink-0 p-0.5" />
+                ) : i.dealId ? (
+                  <Tag size={16} className="text-lav-600 shrink-0" />
+                ) : (
+                  <CategoryIcon categoryId={i.categoryId} size={16} className="text-lav-600 shrink-0" />
+                )}
+                <span className="flex-1 font-bold text-sm min-w-0 truncate">{i.name}</span>
                 <button className="btn-ghost btn-sm !p-1" onClick={() => modCart(i.key, -1)}>
                   {i.qty === 1 ? <Trash2 size={12} /> : <Minus size={12} />}
                 </button>

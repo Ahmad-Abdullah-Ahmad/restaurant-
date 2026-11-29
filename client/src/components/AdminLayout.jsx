@@ -7,7 +7,7 @@ import {
 import { useAuth } from '../lib/auth';
 import { useLive } from '../lib/live';
 import { ROLE_META } from '../lib/utils';
-import { BrandMark, RoleIcon } from './Icons';
+import { BrandMark, RoleIcon, YdcWordmark } from './Icons';
 
 const NAV = [
   { to: '/admin', end: true, label: 'Overview', icon: LayoutDashboard, perm: 'dashboard:view', roles: ['admin', 'manager'] },
@@ -40,20 +40,11 @@ export default function AdminLayout() {
 
   const sidebar = (
     <div className="flex flex-col h-full">
-      <div className="flex items-center gap-3 px-3 py-2 mb-6">
-        <div className="h-11 w-11 rounded-2xl bg-gradient-to-br from-lav-400 via-lav-500 to-bubble-400 text-white grid place-items-center shadow-soft">
-          <BrandMark size={22} />
-        </div>
-        <div>
-          <p className="font-display text-xl font-extrabold leading-none">{live.settings?.restaurantName || 'VibeDine'}</p>
-          <p className="text-[11px] font-bold text-ink-mute mt-1">Restaurant OS</p>
-        </div>
-      </div>
       <nav className="flex-1 space-y-1 overflow-y-auto no-scrollbar">
         {items.map(({ to, end, label, icon: Icon, badge }) => (
           <NavLink
             key={to} to={to} end={end} onClick={() => setOpen(false)}
-            className={({ isActive }) => `flex items-center gap-3 px-3 py-2.5 rounded-2xl text-sm font-bold transition ${isActive ? 'bg-ink text-white shadow-[0_3px_0_0_#a083ff]' : 'text-ink-soft hover:bg-white'}`}
+            className={({ isActive }) => `flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-semibold transition ${isActive ? 'bg-[#374a84] text-white shadow-[0_3px_0_0_#1d2a52]' : 'text-[#374a84] hover:bg-lav-50'}`}
           >
             <Icon size={18} />
             <span className="flex-1">{label}</span>
@@ -75,30 +66,35 @@ export default function AdminLayout() {
   );
 
   return (
-    <div className="min-h-screen flex">
-      <aside className="hidden lg:block w-64 shrink-0 p-4 h-screen sticky top-0">{sidebar}</aside>
-      {open && (
-        <div className="lg:hidden fixed inset-0 z-[900] bg-ink/20 backdrop-blur-sm" onClick={() => setOpen(false)}>
-          <aside className="w-72 h-full bg-[#faf8ff] p-4 animate-pop" onClick={(e) => e.stopPropagation()}>{sidebar}</aside>
+    <div className="min-h-screen w-full max-w-full overflow-x-hidden flex flex-col">
+      <header className="sticky top-0 z-[500] w-full backdrop-blur-xl bg-white/95 border-b border-[#374a84]/15 px-3 sm:px-6 py-2.5 sm:py-3 flex items-center gap-2.5 sm:gap-3.5">
+        <button className="lg:hidden btn-ghost btn-sm !p-2 shrink-0" onClick={() => setOpen(true)} aria-label="Menu">{open ? <X size={18} /> : <MenuIcon size={18} />}</button>
+        <YdcWordmark height={28} />
+        <div className="hidden sm:block flex-1 text-sm font-bold text-ink-soft truncate pl-3 border-l border-[#374a84]/15">
+          Welcome, {user.name.split(' ')[0]} <span className="hidden md:inline text-ink-mute font-medium">· {new Date().toLocaleDateString(undefined, { weekday: 'long', day: 'numeric', month: 'short' })}</span>
         </div>
-      )}
-      <main className="flex-1 min-w-0">
-        <header className="sticky top-0 z-[500] backdrop-blur-xl bg-[#faf8ff]/75 border-b border-white px-4 md:px-8 py-3 flex items-center gap-3">
-          <button className="lg:hidden btn-ghost btn-sm !p-2" onClick={() => setOpen(true)}>{open ? <X size={18} /> : <MenuIcon size={18} />}</button>
-          <div className="flex-1 text-sm font-bold text-ink-soft truncate">
-            Welcome, {user.name.split(' ')[0]} <span className="hidden sm:inline text-ink-mute font-medium">· {new Date().toLocaleDateString(undefined, { weekday: 'long', day: 'numeric', month: 'short' })}</span>
+        <div className="flex-1 sm:hidden" />
+        {openReq > 0 && can('requests:view') && (
+          <button onClick={() => nav('/admin/requests')} className="chip bg-bubble-100 text-bubble-500 animate-pulsering shrink-0">
+            <BellRing size={12} /> {openReq} <span className="hidden xs:inline">call{openReq > 1 ? 's' : ''}</span>
+          </button>
+        )}
+        <span className={`chip shrink-0 ${live.connected ? 'bg-mint-100 text-emerald-700' : 'bg-red-50 text-red-500'}`}>
+          <span className={`h-2 w-2 rounded-full ${live.connected ? 'bg-mint-400' : 'bg-red-400'}`} /> {live.connected ? 'Live' : 'Offline'}
+        </span>
+      </header>
+
+      <div className="flex flex-1 min-w-0">
+        <aside className="hidden lg:block w-60 shrink-0 p-3.5 h-[calc(100vh-58px)] sticky top-[58px] border-r border-[#374a84]/10 bg-white/60">{sidebar}</aside>
+        {open && (
+          <div className="lg:hidden fixed inset-0 z-[900] bg-ink/20 backdrop-blur-sm" onClick={() => setOpen(false)}>
+            <aside className="w-[82vw] max-w-xs h-full bg-white p-4 animate-pop overflow-y-auto" onClick={(e) => e.stopPropagation()}>{sidebar}</aside>
           </div>
-          {openReq > 0 && can('requests:view') && (
-            <button onClick={() => nav('/admin/requests')} className="chip bg-bubble-100 text-bubble-500 animate-pulsering">
-              <BellRing size={12} /> {openReq} call{openReq > 1 ? 's' : ''}
-            </button>
-          )}
-          <span className={`chip ${live.connected ? 'bg-mint-100 text-emerald-700' : 'bg-red-50 text-red-500'}`}>
-            <span className={`h-2 w-2 rounded-full ${live.connected ? 'bg-mint-400' : 'bg-red-400'}`} /> {live.connected ? 'Live' : 'Offline'}
-          </span>
-        </header>
-        <div className="p-4 md:p-8 max-w-[1600px] mx-auto"><Outlet /></div>
-      </main>
+        )}
+        <main className="flex-1 min-w-0 overflow-x-hidden">
+          <div className="p-3 sm:p-4 md:p-6 max-w-full mx-auto"><Outlet /></div>
+        </main>
+      </div>
     </div>
   );
 }

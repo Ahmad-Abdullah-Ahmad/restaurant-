@@ -31,12 +31,7 @@ export default function CRM() {
   };
   useEffect(() => {
     load();
-    const s = live.socket?.current;
-    const h = () => load();
-    s?.on('feedback:new', h);
-    s?.on('customer:update', h);
-    return () => { s?.off('feedback:new', h); s?.off('customer:update', h); };
-  }, [live.socket?.current]);
+  }, [live.crmRev, (live.orders || []).length]);
 
   const avg = feedback.length ? (feedback.reduce((s, f) => s + f.rating, 0) / feedback.length).toFixed(1) : '–';
   const promoters = feedback.filter((f) => f.rating >= 4).length;

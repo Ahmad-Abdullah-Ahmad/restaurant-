@@ -42,7 +42,7 @@ export const PERMISSIONS = {
 /** Status transitions each role may perform on an order */
 export const TRANSITIONS = {
   kitchen: { pending: ['preparing'], accepted: ['preparing'], preparing: ['ready'], ready: ['preparing'] },
-  waiter: { pending: ['accepted'], accepted: [], ready: ['served'], served: ['completed'] },
+  waiter: { pending: ['accepted'], accepted: [], ready: ['served', 'completed'], served: ['completed'] },
   rider: { ready: ['out_for_delivery'], preparing: [], out_for_delivery: ['delivered'] },
 };
 

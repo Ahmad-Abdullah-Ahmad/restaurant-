@@ -17,12 +17,12 @@ export function Modal({ open, onClose, title, children, wide = false, footer }) 
         className={`card-solid w-full ${wide ? 'sm:max-w-3xl' : 'sm:max-w-lg'} max-h-[92vh] flex flex-col rounded-b-none sm:rounded-3xl animate-pop`}
         onMouseDown={(e) => e.stopPropagation()}
       >
-        <div className="flex items-center justify-between px-6 pt-5 pb-3">
-          <h3 className="text-xl font-extrabold">{title}</h3>
-          <button className="btn-ghost btn-sm !p-2" onClick={onClose} aria-label="Close"><X size={16} /></button>
+        <div className="flex items-center justify-between gap-2 px-4 sm:px-6 pt-4 sm:pt-5 pb-3">
+          <h3 className="text-lg sm:text-xl font-extrabold min-w-0 truncate">{title}</h3>
+          <button className="btn-ghost btn-sm !p-2 shrink-0" onClick={onClose} aria-label="Close"><X size={16} /></button>
         </div>
-        <div className="px-6 pb-6 overflow-y-auto">{children}</div>
-        {footer && <div className="px-6 py-4 border-t border-lav-100 flex justify-end gap-2">{footer}</div>}
+        <div className="px-4 sm:px-6 pb-5 sm:pb-6 overflow-y-auto">{children}</div>
+        {footer && <div className="px-4 sm:px-6 py-3.5 sm:py-4 border-t border-lav-100 flex flex-wrap justify-end gap-2">{footer}</div>}
       </div>
     </div>
   );
@@ -64,15 +64,15 @@ export function Stat({ label, value, sub, icon: Icon, tone = 'lav' }) {
     sky: 'text-sky2-400',
   };
   return (
-    <div className={`card bg-gradient-to-br ${tones[tone]} p-5 relative overflow-hidden`}>
+    <div className={`card bg-gradient-to-br ${tones[tone]} p-3.5 sm:p-5 relative overflow-hidden min-w-0`}>
       {Icon && (
-        <div className={`absolute right-4 top-4 opacity-20 select-none ${iconTones[tone]}`}>
-          <Icon size={44} strokeWidth={1.75} />
+        <div className={`absolute right-3 top-3 sm:right-4 sm:top-4 opacity-20 select-none ${iconTones[tone]}`}>
+          <Icon size={36} strokeWidth={1.75} />
         </div>
       )}
-      <p className="text-xs font-bold uppercase tracking-wider text-ink-mute">{label}</p>
-      <p className="font-display text-3xl font-extrabold mt-1">{value}</p>
-      {sub && <p className="text-xs text-ink-soft mt-1 font-medium">{sub}</p>}
+      <p className="text-[11px] sm:text-xs font-bold uppercase tracking-wider text-ink-mute truncate pr-6">{label}</p>
+      <p className="font-display text-xl sm:text-3xl font-extrabold mt-1 break-words">{value}</p>
+      {sub && <p className="text-xs text-ink-soft mt-1 font-medium line-clamp-2">{sub}</p>}
     </div>
   );
 }
@@ -97,13 +97,23 @@ export function Field({ label, children, className = '' }) {
 }
 
 export function Segmented({ value, onChange, options }) {
+  const onWheel = (e) => {
+    const el = e.currentTarget;
+    if (el.scrollWidth > el.clientWidth && Math.abs(e.deltaY) > Math.abs(e.deltaX)) {
+      e.preventDefault();
+      el.scrollLeft += e.deltaY;
+    }
+  };
   return (
-    <div className="inline-flex bg-white/70 border border-lav-100 rounded-2xl p-1 gap-1 overflow-x-auto no-scrollbar max-w-full">
+    <div
+      onWheel={onWheel}
+      className="flex flex-nowrap items-center bg-white/90 border border-[#374a84]/15 rounded-xl p-1 gap-1 w-max max-w-full min-w-0 overflow-x-auto no-scrollbar"
+    >
       {options.map((o) => {
         const v = typeof o === 'string' ? o : o.value;
         const l = typeof o === 'string' ? o : o.label;
         return (
-          <button key={v} onClick={() => onChange(v)} className={`tab !py-1.5 !px-3 inline-flex items-center gap-1.5 ${value === v ? 'tab-active' : ''}`}>{l}</button>
+          <button key={v} onClick={() => onChange(v)} className={`tab shrink-0 !py-1.5 !px-3 inline-flex items-center gap-1.5 ${value === v ? 'tab-active' : ''}`}>{l}</button>
         );
       })}
     </div>
@@ -111,19 +121,19 @@ export function Segmented({ value, onChange, options }) {
 }
 
 export const PageHeader = ({ title, sub, icon: Icon, children }) => (
-  <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-6">
-    <div>
-      <h1 className="text-3xl md:text-4xl font-extrabold flex items-center gap-3">
+  <div className="flex flex-col md:flex-row md:items-end justify-between gap-3.5 md:gap-4 mb-5 md:mb-6 min-w-0">
+    <div className="min-w-0">
+      <h1 className="text-2xl sm:text-3xl md:text-4xl font-extrabold flex items-center gap-2.5 sm:gap-3">
         {Icon && (
-          <span className="h-11 w-11 rounded-2xl bg-white border border-lav-100 shadow-soft text-lav-600 grid place-items-center shrink-0">
-            <Icon size={22} />
+          <span className="h-9 w-9 sm:h-11 sm:w-11 rounded-xl sm:rounded-2xl bg-white border border-lav-100 shadow-soft text-lav-600 grid place-items-center shrink-0">
+            <Icon size={20} />
           </span>
         )}
-        {title}
+        <span className="min-w-0 break-words">{title}</span>
       </h1>
-      {sub && <p className="text-ink-soft mt-1 font-medium">{sub}</p>}
+      {sub && <p className="text-sm text-ink-soft mt-1 font-medium">{sub}</p>}
     </div>
-    {children && <div className="flex flex-wrap items-center gap-2">{children}</div>}
+    {children && <div className="flex flex-wrap items-center gap-2 w-full md:w-auto min-w-0">{children}</div>}
   </div>
 );
 

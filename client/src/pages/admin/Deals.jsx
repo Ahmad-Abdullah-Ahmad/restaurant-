@@ -126,7 +126,9 @@ export default function Deals() {
                   <div className="flex items-start justify-between gap-2">
                     <div className="flex items-center gap-3 min-w-0">
                       {d.image ? (
-                        <img src={d.image} alt={d.title} className="h-16 w-16 rounded-2xl object-cover border border-lav-100 shrink-0" />
+                        <div className="h-20 w-20 rounded-2xl bg-[#f5f7fc] border border-[#374a84]/15 p-1 flex items-center justify-center shrink-0">
+                          <img src={d.image} alt={d.title} className="h-full w-full object-contain rounded-xl" />
+                        </div>
                       ) : (
                         <div className="h-14 w-14 rounded-2xl bg-gradient-to-br from-lav-100 to-bubble-100 text-lav-600 grid place-items-center shrink-0">
                           <Tag size={24} />
@@ -149,11 +151,16 @@ export default function Deals() {
 
                   {d.description && <p className="text-sm text-ink-soft">{d.description}</p>}
 
-                  <div className="bg-lav-50/70 rounded-2xl p-3 space-y-1">
+                  <div className="bg-lav-50/70 rounded-2xl p-3 space-y-1.5">
                     <p className="text-[11px] font-bold uppercase tracking-wider text-ink-mute">Included items</p>
-                    <p className="text-xs font-bold text-ink-soft">
-                      {(d.items || []).map((i) => `${i.qty}x ${i.name}`).join(' · ')}
-                    </p>
+                    <div className="flex flex-wrap gap-1.5">
+                      {(d.items || []).map((i, k) => (
+                        <span key={`${i.menuId}-${k}`} className="inline-flex items-center gap-1.5 bg-white border border-[#374a84]/10 rounded-lg px-2 py-1 text-xs font-semibold text-ink-soft">
+                          {i.image && <img src={i.image} alt={i.name} className="h-5 w-5 rounded object-contain" />}
+                          {i.qty}x {i.name}
+                        </span>
+                      ))}
+                    </div>
                   </div>
 
                   {d.scheduleEnabled ? (

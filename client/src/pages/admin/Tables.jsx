@@ -49,9 +49,9 @@ export default function Tables() {
         {can('tables:manage') && <button className="btn-primary" onClick={() => setAdding(true)}><Plus size={16} /> Table</button>}
       </PageHeader>
 
-      <div className="flex flex-wrap items-center gap-3 mb-5">
+      <div className="flex flex-wrap items-center gap-2.5 mb-5">
         <Segmented value={zone} onChange={setZone} options={zones} />
-        <div className="flex gap-2 ml-auto">
+        <div className="flex flex-wrap gap-1.5 sm:ml-auto">
           {counts.map(({ s, n }) => (
             <span key={s} className={`chip ${TABLE_STATUS[s].badge}`}>
               <span className={`h-2 w-2 rounded-full ${TABLE_STATUS[s].dot}`} /> {n} {TABLE_STATUS[s].label}
@@ -81,11 +81,13 @@ export default function Tables() {
           })}
         </div>
       ) : (
-        <div className="grid grid-cols-2 md:grid-cols-3 xl:grid-cols-5 gap-4">
+        <div className="grid grid-cols-2 md:grid-cols-3 xl:grid-cols-5 gap-3 sm:gap-4">
           {filtered.map((t) => (
-            <button key={t.id} onClick={() => setParams({ open: t.id })} className="card p-5 text-center hover:-translate-y-1 transition">
-              <div className="bg-white rounded-2xl p-3 inline-block"><QRCodeSVG value={tableQrUrl(t, live.settings)} size={140} fgColor="#1d1b2e" /></div>
-              <p className="font-display text-2xl font-extrabold mt-2">Table {t.number}</p>
+            <button key={t.id} onClick={() => setParams({ open: t.id })} className="card p-3 sm:p-5 text-center hover:-translate-y-1 transition min-w-0">
+              <div className="bg-white rounded-2xl p-2 sm:p-3 inline-block max-w-full">
+                <QRCodeSVG value={tableQrUrl(t, live.settings)} size={132} className="w-full max-w-[132px] h-auto" fgColor="#28396b" />
+              </div>
+              <p className="font-display text-xl sm:text-2xl font-extrabold mt-2">Table {t.number}</p>
               <p className="text-xs text-ink-mute font-bold">Scan to order</p>
             </button>
           ))}
@@ -147,11 +149,10 @@ function TableDrawer({ table: t, onClose }) {
       <Modal open onClose={onClose} title={`${t.name} · ${t.zone}`} wide>
         <div className="grid md:grid-cols-[220px_1fr] gap-6">
           <div className="text-center">
-            <div className="bg-white rounded-3xl p-4 border border-lav-100 inline-block"><QRCodeSVG value={url} size={180} fgColor="#1d1b2e" includeMargin={false} /></div>
+            <div className="bg-white rounded-3xl p-4 border border-[#374a84]/15 inline-block"><QRCodeSVG value={url} size={180} level="M" fgColor="#28396b" includeMargin={false} /></div>
             <div className="flex justify-center gap-2 mt-3">
               <button className="btn-ghost btn-sm" onClick={() => { navigator.clipboard?.writeText(url); toast.success('Link copied'); }}><Copy size={14} /></button>
               <a className="btn-ghost btn-sm" href={url} target="_blank" rel="noreferrer"><ExternalLink size={14} /> Guest view</a>
-              {can('tables:manage') && <button className="btn-ghost btn-sm" onClick={rotate} title="Rotate QR"><RefreshCw size={14} /></button>}
             </div>
             <p className="label mt-5">Table status</p>
             <div className="grid grid-cols-2 gap-2">
@@ -285,7 +286,7 @@ function PrintQRs({ open, onClose, tables, settings }) {
         {tables.map((t) => (
           <div key={t.id} className="c border-2 border-dashed border-lav-200 rounded-3xl p-4 text-center">
             <p style={{ fontWeight: 800 }}>{settings?.restaurantName}</p>
-            <QRCodeSVG value={tableQrUrl(t, settings)} size={150} fgColor="#1d1b2e" />
+            <QRCodeSVG value={tableQrUrl(t, settings)} size={150} level="M" fgColor="#28396b" />
             <h2 className="font-display text-2xl font-extrabold">Table {t.number}</h2>
             <p className="text-xs text-ink-mute">Scan to order · call staff · play games · music</p>
           </div>

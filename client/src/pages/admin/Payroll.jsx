@@ -21,7 +21,7 @@ export default function Payroll() {
   const load = () => {
     api.get(`/payroll?month=${encodeURIComponent(month)}`).then(setData).catch((e) => toast.error(e.message));
   };
-  useEffect(load, [month]);
+  useEffect(load, [month, live.financeRev]);
 
   const generateAll = async () => {
     setBusy(true);
@@ -74,7 +74,7 @@ export default function Payroll() {
       .badge{display:inline-block;padding:4px 10px;border-radius:999px;font-size:12px;font-weight:700;background:${rec.status === 'paid' ? '#d6f8e8;color:#065f46' : '#fff3c4;color:#92400e'}}
     </style></head><body><div class="box">
       <div style="display:flex;justify-content:space-between;align-items:start">
-        <div><h1>${s.restaurantName || 'VibeDine'}</h1><div class="mute">${s.address || ''}</div></div>
+        <div><h1>${s.restaurantName || 'YDC'}</h1><div class="mute">${s.address || ''}</div></div>
         <span class="badge">${rec.status.toUpperCase()}</span>
       </div>
       <hr style="border:none;border-top:1px solid #ece6ff;margin:16px 0"/>

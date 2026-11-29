@@ -17,11 +17,12 @@ export default function Finance() {
   const [expenses, setExpenses] = useState([]);
   const [adding, setAdding] = useState(false);
 
+  const orderSig = (live.orders || []).map((o) => `${o.id}:${o.status}:${o.paymentStatus}`).join('|');
   const load = () => {
     api.get(`/reports/summary?days=${days}`).then(setReport).catch(() => {});
     api.get('/expenses').then(setExpenses).catch(() => {});
   };
-  useEffect(load, [days]);
+  useEffect(load, [days, orderSig, live.financeRev]);
 
   const remove = async (id) => {
     if (!window.confirm('Delete expense?')) return;

@@ -7,3 +7,5 @@ server/data/*.json
 .env.*
 .DS_Store
 *.log
+Screenshot*.png
+client 1 YDC shop/

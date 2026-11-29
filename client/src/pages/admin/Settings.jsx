@@ -24,18 +24,18 @@ export default function SettingsPage() {
       <PageHeader title="Settings" icon={SettingsIcon} sub="Brand, taxes, Google reviews, QR base URL & restaurant location.">
         <button className="btn-primary" onClick={save}>Save changes</button>
       </PageHeader>
-      <div className="grid lg:grid-cols-2 gap-5">
-        <div className="card p-6 space-y-3">
+      <div className="grid lg:grid-cols-2 gap-4 sm:gap-5">
+        <div className="card p-4 sm:p-6 space-y-3 min-w-0">
           <h3 className="font-extrabold text-lg">Brand</h3>
           <Field label="Restaurant name"><input className="input" value={f.restaurantName} onChange={set('restaurantName')} /></Field>
           <Field label="Tagline"><input className="input" value={f.tagline} onChange={set('tagline')} /></Field>
           <Field label="Address"><input className="input" value={f.address} onChange={set('address')} /></Field>
-          <div className="grid grid-cols-2 gap-3">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <Field label="Phone"><input className="input" value={f.phone} onChange={set('phone')} /></Field>
             <Field label="Guest Wi-Fi"><input className="input" value={f.wifi} onChange={set('wifi')} /></Field>
           </div>
         </div>
-        <div className="card p-6 space-y-3">
+        <div className="card p-4 sm:p-6 space-y-3 min-w-0">
           <h3 className="font-extrabold text-lg">Pricing & Taxes</h3>
           <div className="grid grid-cols-2 gap-3">
             <Field label="Currency"><input className="input" value={f.currency} onChange={set('currency')} /></Field>
@@ -69,7 +69,7 @@ export default function SettingsPage() {
             <MapPin size={18} className="text-peach-500" /> Restaurant location <span className="text-sm text-ink-mute font-semibold">(tap map to move — used for delivery map)</span>
           </h3>
           <MapView height={300} center={f.location} fit={false} zoom={15} onPick={(loc) => setF({ ...f, location: loc })}
-            markers={[{ id: 'hq', position: f.location, kind: 'restaurant', ring: '#a083ff', size: 46 }]} />
+            markers={[{ id: 'hq', position: f.location, kind: 'restaurant', ring: '#274393', size: 46 }]} />
           <p className="text-xs text-ink-mute">{f.location.lat.toFixed(5)}, {f.location.lng.toFixed(5)}</p>
         </div>
       </div>

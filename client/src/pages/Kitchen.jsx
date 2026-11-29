@@ -7,7 +7,7 @@ import { useAuth } from '../lib/auth';
 import { useLive, useTick } from '../lib/live';
 import { KITCHEN_ACTIVE, STATUS, TYPE, mmss, timeAgo } from '../lib/utils';
 import { Modal, Segmented, Empty } from '../components/ui';
-import { TypeIcon, CategoryIcon } from '../components/Icons';
+import { TypeIcon, CategoryIcon, YdcWordmark } from '../components/Icons';
 
 const DELAY_REASONS = [
   'Kitchen rush — cooking fresh',
@@ -72,20 +72,18 @@ export default function Kitchen() {
   };
 
   return (
-    <div className="min-h-screen p-4 md:p-6">
-      <header className="card px-5 py-3.5 mb-6 flex flex-wrap items-center gap-3 justify-between">
+    <div className="min-h-screen w-full flex flex-col">
+      <header className="sticky top-0 z-[500] w-full backdrop-blur-xl bg-white/95 border-b border-[#374a84]/15 px-4 md:px-6 py-3 flex flex-wrap items-center gap-3 justify-between">
         <div className="flex items-center gap-3">
           {can('dashboard:view') && (
             <button className="btn-ghost btn-sm !p-2" onClick={() => nav('/admin')} title="Back to Dashboard">
               <ArrowLeft size={16} />
             </button>
           )}
-          <div className="h-11 w-11 rounded-2xl bg-gradient-to-br from-peach-200 via-butter-200 to-lav-200 text-ink grid place-items-center">
-            <ChefHat size={22} />
-          </div>
-          <div>
+          <YdcWordmark height={32} />
+          <div className="pl-3 border-l border-[#374a84]/15">
             <h1 className="font-display text-xl md:text-2xl font-extrabold leading-none">
-              Kitchen Display · {live.settings?.restaurantName || 'VibeDine'}
+              Kitchen Display
             </h1>
             <p className="text-xs font-bold text-ink-mute mt-1">
               {counts.newCount} queued · {counts.cooking} cooking · {counts.ready} ready
@@ -118,6 +116,8 @@ export default function Kitchen() {
           </button>
         </div>
       </header>
+
+      <div className="p-4 md:p-6 flex-1">
 
       {orders.length ? (
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-4 gap-4">
@@ -166,26 +166,30 @@ export default function Kitchen() {
                 )}
 
                 <div className="p-4 flex-1 space-y-2">
-                  {o.items.map((item) => (
-                    <button
-                      key={item.id}
-                      onClick={() => toggleItem(o, item)}
-                      className={`w-full text-left rounded-2xl px-3 py-2.5 border transition flex items-start gap-3 ${
-                        item.done
-                          ? 'bg-mint-50 border-mint-200 line-through opacity-70'
-                          : 'bg-lav-50/70 border-lav-100 hover:bg-lav-100/70'
-                      }`}
-                    >
-                      <span className="h-7 w-7 rounded-xl bg-white font-display font-extrabold text-sm grid place-items-center shrink-0 shadow-sm">
-                        {item.qty}x
-                      </span>
-                      <div className="flex-1 min-w-0">
-                        <p className="font-extrabold text-sm leading-snug">{item.name}</p>
-                        {item.notes && <p className="text-xs font-bold text-orange-700 mt-0.5 flex items-center gap-1"><FileText size={11} /> {item.notes}</p>}
-                      </div>
-                      {item.done ? <CheckSquare size={18} className="text-emerald-600 shrink-0" /> : <Square size={18} className="text-ink-mute shrink-0" />}
-                    </button>
-                  ))}
+                  {o.items.map((item) => {
+                    const img = item.image || (live.menu || []).find((m) => m.id === item.menuId)?.image;
+                    return (
+                      <button
+                        key={item.id}
+                        onClick={() => toggleItem(o, item)}
+                        className={`w-full text-left rounded-xl px-3 py-2 border transition flex items-center gap-2.5 ${
+                          item.done
+                            ? 'bg-mint-50 border-mint-200 line-through opacity-70'
+                            : 'bg-lav-50/70 border-lav-100 hover:bg-lav-100/70'
+                        }`}
+                      >
+                        {img && <img src={img} alt={item.name} className="h-10 w-10 rounded-lg object-contain bg-white border border-[#374a84]/15 shrink-0 p-0.5" />}
+                        <span className="h-7 w-7 rounded-lg bg-white font-display font-bold text-sm grid place-items-center shrink-0 shadow-sm">
+                          {item.qty}x
+                        </span>
+                        <div className="flex-1 min-w-0">
+                          <p className="font-bold text-sm leading-snug">{item.name}</p>
+                          {item.notes && <p className="text-xs font-bold text-orange-700 mt-0.5 flex items-center gap-1"><FileText size={11} /> {item.notes}</p>}
+                        </div>
+                        {item.done ? <CheckSquare size={18} className="text-emerald-600 shrink-0" /> : <Square size={18} className="text-ink-mute shrink-0" />}
+                      </button>
+                    );
+                  })}
                   {o.notes && (
                     <div className="bg-butter-100/70 rounded-2xl px-3 py-2 text-xs font-bold text-amber-900 flex items-center gap-1.5">
                       <FileText size={13} className="shrink-0" /> Order note: {o.notes}
@@ -241,10 +245,14 @@ export default function Kitchen() {
                 m.available ? 'bg-mint-50 border-mint-200' : 'bg-red-50 border-red-200 opacity-75'
               }`}
             >
-              <div className="flex justify-between items-center">
-                <div className="h-9 w-9 rounded-xl bg-white text-lav-600 grid place-items-center">
-                  <CategoryIcon categoryId={m.categoryId} size={18} />
-                </div>
+              <div className="flex justify-between items-center gap-2">
+                {m.image ? (
+                  <img src={m.image} alt={m.name} className="h-12 w-12 rounded-xl object-contain bg-white border border-[#374a84]/15 p-0.5 shrink-0" />
+                ) : (
+                  <div className="h-10 w-10 rounded-xl bg-white text-lav-600 grid place-items-center shrink-0">
+                    <CategoryIcon categoryId={m.categoryId} size={18} />
+                  </div>
+                )}
                 <span className={`chip ${m.available ? 'bg-mint-200 text-emerald-800' : 'bg-red-100 text-red-600'}`}>
                   {m.available ? 'In stock' : 'Sold out'}
                 </span>
@@ -254,6 +262,7 @@ export default function Kitchen() {
           ))}
         </div>
       </Modal>
+      </div>
     </div>
   );
 }

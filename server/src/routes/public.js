@@ -126,6 +126,18 @@ r.post('/online-order', wrap((req) => {
   return { id: order.id, code: order.code, publicToken: order.publicToken };
 }));
 
+r.get('/track', wrap((req) => {
+  limit(`track:${req.ip}`, 25);
+  const raw = String(req.query.q || '').trim().replace(/^#/, '');
+  if (!raw) throw new Error('Enter your order number (e.g. 1068)');
+  const o = db().orders
+    .slice()
+    .reverse()
+    .find((x) => String(x.code) === raw || x.id.toLowerCase() === raw.toLowerCase());
+  if (!o) throw new Error(`Order #${raw} not found. Please check your order number.`);
+  return { id: o.id, code: o.code, publicToken: o.publicToken, status: o.status, type: o.type };
+}));
+
 r.get('/orders/:id', wrap((req) => {
   const o = db().orders.find((x) => x.id === req.params.id && x.publicToken === req.query.t);
   if (!o) throw new Error('Order not found');

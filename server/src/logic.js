@@ -33,7 +33,7 @@ export function enrichDeal(deal) {
   const { menu } = db();
   const items = (deal.items || []).map((di) => {
     const mi = menu.find((m) => m.id === di.menuId);
-    return { menuId: di.menuId, qty: di.qty || 1, name: mi?.name || 'Item', price: mi?.price || 0, prepTime: mi?.prepTime || 10 };
+    return { menuId: di.menuId, qty: di.qty || 1, name: mi?.name || 'Item', price: mi?.price || 0, prepTime: mi?.prepTime || 10, image: mi?.image || '' };
   });
   const originalPrice = items.reduce((s, i) => s + i.price * i.qty, 0);
   return { ...deal, items, originalPrice };
@@ -57,6 +57,7 @@ function buildItems(rawItems = []) {
         dealId: deal.id,
         menuId: null,
         name: `${deal.title} (${summary})`,
+        image: deal.image || enriched.items[0]?.image || '',
         price: +deal.dealPrice,
         qty,
         notes: String(r.notes || '').slice(0, 140),
@@ -69,13 +70,13 @@ function buildItems(rawItems = []) {
     const mi = menu.find((m) => m.id === r.menuId);
     if (!mi) throw new Error('Menu item not found');
     if (!mi.available) throw new Error(`${mi.name} is sold out right now`);
-    items.push({ id: uid('li_'), menuId: mi.id, name: mi.name, emoji: mi.emoji, price: mi.price, qty, notes: String(r.notes || '').slice(0, 140), done: false, prepTime: mi.prepTime });
+    items.push({ id: uid('li_'), menuId: mi.id, name: mi.name, emoji: mi.emoji, image: mi.image || '', price: mi.price, qty, notes: String(r.notes || '').slice(0, 140), done: false, prepTime: mi.prepTime });
   }
   if (!items.length) throw new Error('Cart is empty');
   return items;
 }
 
-export function createOrder({ type = 'dine-in', source = 'pos', tableId = null, items: rawItems, customer = {}, notes = '', discount = 0, paymentMethod = null, createdBy = 'guest' }) {
+export function createOrder({ type = 'dine-in', source = 'pos', tableId = null, items: rawItems, customer = {}, notes = '', discount = 0, paymentMethod = null, paid = false, initialStatus = 'pending', createdBy = 'guest' }) {
   const d = db();
   const s = d.settings;
   const items = buildItems(rawItems);
@@ -88,7 +89,6 @@ export function createOrder({ type = 'dine-in', source = 'pos', tableId = null, 
       table.sessionStartedAt = now();
     }
     table.status = 'occupied';
-    emitTable(table);
   }
   const subtotal = items.reduce((sum, i) => sum + i.price * i.qty, 0);
   const disc = Math.min(subtotal, Math.max(0, Number(discount) || 0));
@@ -96,6 +96,11 @@ export function createOrder({ type = 'dine-in', source = 'pos', tableId = null, 
   const tax = Math.round(((subtotal - disc) * (s.taxRate || 0)) / 100);
   const deliveryFee = type === 'delivery' ? s.deliveryFee || 0 : 0;
   const prep = Math.max(...items.map((i) => i.prepTime || 10));
+
+  const st = initialStatus || 'pending';
+  const ts = now();
+  const history = [{ status: 'pending', at: ts, by: createdBy }];
+  if (st !== 'pending') history.push({ status: st, at: ts, by: createdBy });
 
   d.orderCounter = (d.orderCounter || 1000) + 1;
   const order = {
@@ -113,9 +118,10 @@ export function createOrder({ type = 'dine-in', source = 'pos', tableId = null, 
     },
     items, subtotal, discount: disc, serviceCharge: service, tax, deliveryFee,
     total: subtotal - disc + service + tax + deliveryFee,
-    status: 'pending',
-    statusHistory: [{ status: 'pending', at: now(), by: createdBy }],
-    paymentStatus: 'unpaid', paymentMethod,
+    status: st,
+    statusHistory: history,
+    paymentStatus: paid ? 'paid' : 'unpaid',
+    paymentMethod: paid ? (paymentMethod || 'cash') : paymentMethod,
     prepMinutes: prep,
     eta: new Date(Date.now() + (prep + 3) * 60000).toISOString(),
     delay: null, delays: [],
@@ -123,11 +129,12 @@ export function createOrder({ type = 'dine-in', source = 'pos', tableId = null, 
     publicToken: crypto.randomBytes(8).toString('hex'),
     notes: String(notes || '').slice(0, 300),
     stockDeducted: false,
-    createdAt: now(), updatedAt: now(),
+    createdAt: ts, updatedAt: ts,
   };
   d.orders.push(order);
   upsertCustomer(order);
   save();
+  if (table) emitTable(table);
   emitOrder(order, 'order:new');
   return order;
 }
@@ -161,6 +168,8 @@ function deductStock(order, by) {
       const change = -+(r.qty * mult).toFixed(3);
       inv.stock = +(inv.stock + change).toFixed(3);
       d.stockMovements.unshift({ id: uid('sm_'), inventoryId: inv.id, change, reason: `Order #${order.code}`, at: now(), by });
+      emitStaff('inventory:update', inv);
+      emitKitchen('inventory:update', inv);
       if (inv.stock <= inv.minStock) {
         emitStaff('inventory:low', inv);
         emitKitchen('inventory:low', inv);
@@ -207,6 +216,15 @@ export function setOrderStatus(order, status, user) {
     const rider = d.users.find((u) => u.id === order.riderId);
     if (rider && !d.orders.some((o) => o.riderId === rider.id && o.status === 'out_for_delivery' && o.id !== order.id)) {
       rider.riderStatus = 'available';
+    }
+  }
+  if (status === 'completed') {
+    order.completedAt = now();
+    order.handedOverBy = by;
+    order.delay = null;
+    if (order.type === 'takeaway' && order.paymentStatus !== 'paid') {
+      order.paymentStatus = 'paid';
+      order.paymentMethod = order.paymentMethod || 'cash';
     }
   }
   if (status === 'cancelled') order.cancelledAt = now();

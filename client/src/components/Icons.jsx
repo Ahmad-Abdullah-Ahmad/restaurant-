@@ -8,6 +8,7 @@ import {
   MapPin, Home, Store, Gamepad2, Heart, Music, Zap, Trophy, TrendingUp,
   TrendingDown, Boxes, Truck, BarChart3, Calculator, Settings, Users,
   AlertTriangle, Check, Circle, Layers, Navigation, Search, Wallet,
+  Leaf, GlassWater, Citrus, PlusCircle,
 } from 'lucide-react';
 
 export const ROLE_ICON = {
@@ -19,6 +20,18 @@ export const ROLE_ICON = {
 };
 
 export const CATEGORY_ICON = {
+  // YDC — Your Daily Coffee Categories
+  c_classics: Coffee,
+  c_signatures: Sparkles,
+  c_frappe: CupSoda,
+  c_hot_choco: Flame,
+  c_matcha: Leaf,
+  c_daiquiris: Citrus,
+  c_iced_teas: GlassWater,
+  c_desserts: CakeSlice,
+  c_cravings: UtensilsCrossed,
+  c_addons: PlusCircle,
+  // Legacy fallback mappings
   c_burgers: Sandwich,
   c_pizza: Pizza,
   c_desi: Flame,
@@ -69,7 +82,7 @@ export function RoleIcon({ role, size = 18, className = '' }) {
 }
 
 export function CategoryIcon({ categoryId, size = 18, className = '' }) {
-  const Icon = CATEGORY_ICON[categoryId] || UtensilsCrossed;
+  const Icon = CATEGORY_ICON[categoryId] || Coffee;
   return <Icon size={size} className={className} />;
 }
 
@@ -84,12 +97,30 @@ export function StatusIcon({ status, size = 13, className = '' }) {
 }
 
 export function TypeIcon({ type, size = 13, className = '' }) {
-  const Icon = TYPE_ICON[type] || UtensilsCrossed;
+  const Icon = TYPE_ICON[type] || Coffee;
   return <Icon size={size} className={className} />;
 }
 
-export function BrandMark({ size = 22, className = '' }) {
-  return <UtensilsCrossed size={size} className={className} />;
+export function BrandMark({ size = 28, className = '' }) {
+  return (
+    <img
+      src="/ydc/logo-wordmark.png"
+      alt="YDC — Your Daily Coffee"
+      style={{ height: Math.max(22, size) }}
+      className={`w-auto object-contain shrink-0 ${className}`}
+    />
+  );
+}
+
+export function YdcWordmark({ height = 40, className = '' }) {
+  return (
+    <img
+      src="/ydc/logo-wordmark.png"
+      alt="YDC — Your Daily Coffee"
+      style={{ height }}
+      className={`w-auto object-contain shrink-0 ${className}`}
+    />
+  );
 }
 
 export {
@@ -101,4 +132,5 @@ export {
   MapPin, Home, Store, Gamepad2, Heart, Music, Zap, Trophy, TrendingUp,
   TrendingDown, Boxes, Truck, BarChart3, Calculator, Settings, Users,
   AlertTriangle, Check, Circle, Layers, Navigation, Search, Wallet,
+  Leaf, GlassWater, Citrus, PlusCircle,
 };

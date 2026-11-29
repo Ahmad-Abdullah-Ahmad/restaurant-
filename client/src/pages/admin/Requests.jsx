@@ -42,16 +42,16 @@ export default function Requests() {
                 </h3>
                 <div className="space-y-3">
                   {items.map((r) => (
-                    <div key={r.id} className={`card-solid p-4 flex items-center gap-4 ${r.status === 'open' ? 'ring-2 ring-bubble-200' : ''}`}>
-                      <div className={`h-14 w-14 rounded-2xl grid place-items-center ${r.status === 'open' ? 'bg-bubble-100 text-bubble-500' : 'bg-butter-100 text-amber-700'}`}>
-                        <RequestIcon type={r.type} size={24} />
+                    <div key={r.id} className={`card-solid p-3.5 sm:p-4 flex flex-wrap sm:flex-nowrap items-center gap-3 sm:gap-4 ${r.status === 'open' ? 'ring-2 ring-bubble-200' : ''}`}>
+                      <div className={`h-12 w-12 sm:h-14 sm:w-14 rounded-2xl grid place-items-center shrink-0 ${r.status === 'open' ? 'bg-bubble-100 text-bubble-500' : 'bg-butter-100 text-amber-700'}`}>
+                        <RequestIcon type={r.type} size={22} />
                       </div>
-                      <div className="flex-1">
-                        <p className="font-extrabold">{r.tableName} · {r.label}</p>
-                        {r.note && <p className="text-sm text-ink-soft">"{r.note}"</p>}
+                      <div className="flex-1 min-w-0">
+                        <p className="font-extrabold break-words">{r.tableName} · {r.label}</p>
+                        {r.note && <p className="text-sm text-ink-soft break-words">"{r.note}"</p>}
                         <p className="text-xs text-ink-mute font-semibold">{timeAgo(r.createdAt)} {r.ackBy && `· ${r.ackBy} on it`}</p>
                       </div>
-                      <div className="flex flex-col gap-1.5">
+                      <div className="flex sm:flex-col gap-1.5 w-full sm:w-auto justify-end">
                         {r.status === 'open' && <button className="btn-lav btn-sm" onClick={() => set(r, 'acknowledged')}>On it</button>}
                         <button className="btn-mint btn-sm" onClick={() => set(r, 'resolved')}>Done</button>
                       </div>
@@ -66,14 +66,14 @@ export default function Requests() {
       ) : (
         <div className="card p-2">
           {list.map((r) => (
-            <div key={r.id} className="flex items-center gap-3 px-4 py-3 border-b border-lav-50 last:border-0 text-sm">
-              <div className="h-9 w-9 rounded-xl bg-lav-50 text-lav-600 grid place-items-center">
+            <div key={r.id} className="flex flex-wrap items-center gap-2.5 sm:gap-3 px-3 sm:px-4 py-3 border-b border-lav-50 last:border-0 text-sm">
+              <div className="h-9 w-9 rounded-xl bg-lav-50 text-lav-600 grid place-items-center shrink-0">
                 <RequestIcon type={r.type} size={16} />
               </div>
-              <span className="font-bold flex-1">{r.tableName} · {r.label}</span>
-              <span className="text-ink-mute">{clock(r.createdAt)}</span>
+              <span className="font-bold flex-1 min-w-[140px]">{r.tableName} · {r.label}</span>
+              <span className="text-xs text-ink-mute">{clock(r.createdAt)}</span>
               <span className="chip bg-gray-100">{r.status}</span>
-              {r.resolvedBy && <span className="text-ink-mute">by {r.resolvedBy}</span>}
+              {r.resolvedBy && <span className="text-xs text-ink-mute">by {r.resolvedBy}</span>}
             </div>
           ))}
           {!list.length && <Empty />}

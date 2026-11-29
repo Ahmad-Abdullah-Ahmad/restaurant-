@@ -75,7 +75,8 @@ r.post('/tables', requirePerm('tables:manage'), wrap((req) => {
   const number = Math.max(0, ...d.tables.map((t) => t.number)) + 1;
   const seats = +req.body.seats || 4;
   const shape = ['round', 'square', 'rect', 'vip'].includes(req.body.shape) ? req.body.shape : seats <= 2 ? 'round' : seats >= 6 ? 'rect' : 'square';
-  const t = { id: uid('t_'), number, name: req.body.name || `Table ${number}`, seats, zone: req.body.zone || 'Main Hall', shape, token: crypto.randomBytes(6).toString('hex'), status: 'free', sessionId: null, sessionStartedAt: null };
+  const id = d.tables.some((x) => x.id === `t${number}`) ? uid('t_') : `t${number}`;
+  const t = { id, number, name: req.body.name || `Table ${number}`, seats, zone: req.body.zone || 'Coffee Bar', shape, token: `ydc_table_${number}`, status: 'free', sessionId: null, sessionStartedAt: null };
   d.tables.push(t);
   save();
   emitTable(t);
@@ -128,15 +129,14 @@ r.get('/orders', requirePerm('orders:view'), wrap((req) => {
 }));
 
 r.post('/orders', requirePerm('orders:create'), wrap((req) => {
-  const order = createOrder({ ...req.body, source: 'pos', createdBy: req.user.name });
-  // POS orders are pre-accepted
-  setOrderStatus(order, 'accepted', req.user);
-  if (req.body.paid) {
-    order.paymentStatus = 'paid';
-    order.paymentMethod = req.body.paymentMethod || 'cash';
-    save();
-    emitOrder(order);
-  }
+  // POS orders are created pre-accepted (and optionally paid) in a single atomic emit
+  const order = createOrder({
+    ...req.body,
+    source: 'pos',
+    initialStatus: 'accepted',
+    paid: !!req.body.paid,
+    createdBy: req.user.name,
+  });
   return order;
 }));
 
@@ -151,6 +151,9 @@ r.patch('/orders/:id/status', requirePerm('orders:update'), wrap((req) => {
     if (!allowed.includes(status)) throw new Error(`A ${role} can't move an order from "${o.status}" to "${status}"`);
     if (role === 'rider' && o.riderId !== req.user.id) throw new Error('This delivery is not assigned to you');
     if (role === 'waiter' && status === 'served' && o.type !== 'dine-in') throw new Error('Only dine-in orders can be served');
+    if (role === 'waiter' && o.status === 'ready' && status === 'completed' && o.type !== 'takeaway') {
+      throw new Error('Only ready takeaway orders can be handed over directly');
+    }
   }
   if (status === 'out_for_delivery' && !o.riderId) throw new Error('Assign a rider first');
   if (status === 'cancelled' && !can(role, 'orders:cancel') && !(role === 'waiter' && o.status === 'pending')) throw new Error('Not allowed to cancel');
@@ -359,15 +362,19 @@ r.post('/inventory/:id/adjust', requirePerm('inventory:manage'), wrap((req) => {
   db().stockMovements.unshift({ id: uid('sm_'), inventoryId: item.id, change, reason: req.body.reason || (change > 0 ? 'Restock' : 'Wastage'), at: now(), by: req.user.name });
   if (change > 0 && req.body.recordExpense) {
     db().expenses.push({ id: uid('e_'), title: `Purchase: ${item.name} (${change} ${item.unit})`, amount: Math.round(change * item.costPerUnit), category: 'Inventory', date: now() });
+    emitStaff('finance:update', { at: now() });
   }
   save();
   emitStaff('inventory:update', item);
+  emitStaff('erp:update', { at: now() });
   return item;
 }));
 
 r.delete('/inventory/:id', requirePerm('inventory:manage'), wrap((req) => {
   db().inventory = db().inventory.filter((i) => i.id !== req.params.id);
   save();
+  emitStaff('inventory:delete', { id: req.params.id });
+  emitStaff('erp:update', { at: now() });
   return { ok: true };
 }));
 
@@ -376,6 +383,7 @@ r.post('/suppliers', requirePerm('inventory:manage'), wrap((req) => {
   const s = { id: uid('s_'), ...pickFields(req.body, ['name', 'phone', 'email', 'category']) };
   db().suppliers.push(s);
   save();
+  emitStaff('erp:update', { at: now() });
   return s;
 }));
 
@@ -386,11 +394,13 @@ r.post('/expenses', requirePerm('finance:manage'), wrap((req) => {
   const e = { id: uid('e_'), title: b.title, amount: +b.amount, category: b.category || 'Misc', date: b.date || now() };
   db().expenses.push(e);
   save();
+  emitStaff('finance:update', { at: now() });
   return e;
 }));
 r.delete('/expenses/:id', requirePerm('finance:manage'), wrap((req) => {
   db().expenses = db().expenses.filter((e) => e.id !== req.params.id);
   save();
+  emitStaff('finance:update', { at: now() });
   return { ok: true };
 }));
 
@@ -483,6 +493,7 @@ r.patch('/payroll/:id/pay', requirePerm('finance:manage'), wrap((req) => {
     });
   }
   save();
+  emitStaff('finance:update', { at: now() });
   return rec;
 }));
 
@@ -491,6 +502,7 @@ r.delete('/payroll/:id', requirePerm('finance:manage'), wrap((req) => {
   d.payroll ||= [];
   d.payroll = d.payroll.filter((p) => p.id !== req.params.id);
   save();
+  emitStaff('finance:update', { at: now() });
   return { ok: true };
 }));
 
@@ -539,12 +551,14 @@ r.post('/customers', requirePerm('crm:manage'), wrap((req) => {
   const c = { id: uid('cu_'), visits: 0, totalSpent: 0, points: 0, lastVisit: now(), tags: [], notes: '', email: '', ...pickFields(req.body, ['name', 'phone', 'email', 'tags', 'notes']) };
   db().customers.push(c);
   save();
+  emitStaff('customer:update', c);
   return c;
 }));
 r.patch('/customers/:id', requirePerm('crm:manage'), wrap((req) => {
   const c = find('customers', req.params.id, 'Customer');
   Object.assign(c, pickFields(req.body, ['name', 'phone', 'email', 'tags', 'notes', 'points']));
   save();
+  emitStaff('customer:update', c);
   return c;
 }));
 r.get('/feedback', requirePerm('crm:view'), wrap(() => db().feedback.slice().reverse()));

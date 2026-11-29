@@ -30,7 +30,7 @@ export const STATUS = {
   served: { label: 'Served', cls: 'bg-lav-100 text-lav-600', dot: 'bg-lav-400' },
   out_for_delivery: { label: 'On the way', cls: 'bg-peach-100 text-orange-700', dot: 'bg-peach-400' },
   delivered: { label: 'Delivered', cls: 'bg-mint-100 text-emerald-700', dot: 'bg-mint-500' },
-  completed: { label: 'Completed', cls: 'bg-gray-100 text-gray-600', dot: 'bg-gray-400' },
+  completed: { label: 'Order Completed', cls: 'bg-mint-100 text-emerald-800', dot: 'bg-mint-500' },
   cancelled: { label: 'Cancelled', cls: 'bg-red-50 text-red-500', dot: 'bg-red-400' },
 };
 
@@ -62,11 +62,7 @@ export const homeFor = (role) => ({ admin: '/admin', manager: '/admin', waiter: 
 
 export function qrBaseUrl(settings) {
   if (settings?.publicBaseUrl) return settings.publicBaseUrl.replace(/\/$/, '');
-  const { protocol, hostname, port, origin } = window.location;
-  if ((hostname === 'localhost' || hostname === '127.0.0.1') && settings?.lanIp) {
-    return `${protocol}//${settings.lanIp}${port ? `:${port}` : ''}`;
-  }
-  return origin.replace(/\/$/, '');
+  return window.location.origin.replace(/\/$/, '');
 }
 
 export function tableQrUrl(table, settings) {

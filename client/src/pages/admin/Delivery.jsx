@@ -22,7 +22,7 @@ export default function Delivery() {
   const active = deliveries.filter((o) => ACTIVE.includes(o.status));
 
   const markers = [
-    { id: 'hq', position: hq, kind: 'restaurant', ring: '#a083ff', bg: '#f6f3ff', size: 46, popup: <b>{s.restaurantName}</b> },
+    { id: 'hq', position: hq, kind: 'restaurant', ring: '#274393', bg: '#f2f5fc', size: 46, popup: <b>{s.restaurantName}</b> },
     ...active.filter((o) => o.customer?.location).map((o) => ({
       id: `o${o.id}`, position: o.customer.location, kind: 'home', ring: '#ffab86', size: 38,
       popup: <div><b>#{o.code}</b> {o.customer.name}<br />{o.customer.address}</div>,
@@ -42,9 +42,9 @@ export default function Delivery() {
       <PageHeader title="Delivery control" icon={Bike} sub="Live rider map, dispatching, and drop-offs — updates in real time.">
         <a href="/order" target="_blank" rel="noreferrer" className="btn-ghost">Online order page <ExternalLink size={14} /></a>
       </PageHeader>
-      <div className="grid xl:grid-cols-[1fr_380px] gap-5">
-        <div className="space-y-5">
-          <MapView center={hq} markers={markers} lines={lines} height={480} />
+      <div className="grid xl:grid-cols-[minmax(0,1fr)_360px] gap-4 sm:gap-5 items-start">
+        <div className="space-y-5 min-w-0">
+          <MapView center={hq} markers={markers} lines={lines} height={340} />
           <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-3">
             {riders.map((r) => {
               const mine = active.filter((o) => o.riderId === r.id);

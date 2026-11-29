@@ -58,7 +58,7 @@ export function TableFigure({ table: t, settings, activeOrders = [], total = 0, 
     return (
       <button
         onClick={onClick}
-        className="group relative flex flex-col items-center justify-center p-2 rounded-3xl hover:bg-white/70 transition"
+        className="group relative flex flex-col items-center justify-center p-2 rounded-3xl hover:bg-white/80 transition min-w-0"
       >
         <div className="relative flex items-center justify-center p-3">
           {!isRound && (
@@ -86,8 +86,8 @@ export function TableFigure({ table: t, settings, activeOrders = [], total = 0, 
           ))}
 
           <div
-            className={`relative border-2 shadow-soft flex flex-col items-center justify-center text-center transition group-hover:scale-105 ${topCls} ${
-              isRound ? 'h-24 w-24 rounded-full' : isRect ? 'h-20 w-36 rounded-3xl' : 'h-24 w-24 rounded-3xl'
+            className={`relative border-2 shadow-soft flex ${isRect ? 'flex-row gap-2.5 px-3' : 'flex-col gap-1 p-2'} items-center justify-center text-center transition group-hover:scale-105 ${topCls} ${
+              isRound ? 'h-32 w-32 rounded-full' : isRect ? 'h-24 w-44 rounded-3xl' : 'h-32 w-32 rounded-3xl'
             }`}
           >
             {requests.length > 0 && (
@@ -95,11 +95,16 @@ export function TableFigure({ table: t, settings, activeOrders = [], total = 0, 
                 <RequestIcon type={requests[0].type} size={12} />
               </span>
             )}
-            <span className="font-display text-xl font-extrabold leading-none">T{t.number}</span>
-            <span className="text-[10px] font-bold text-ink-mute mt-0.5">{t.seats} seats</span>
-            {activeOrders.length > 0 && (
-              <span className="mt-1 chip !py-0 !px-1.5 !text-[9px] bg-ink text-white">{activeOrders.length} active</span>
-            )}
+            <div className="bg-white p-1 rounded-lg border border-[#374a84]/15 shadow-sm shrink-0">
+              <QRCodeSVG value={qr} size={isRect ? 44 : 46} level="M" fgColor="#28396b" />
+            </div>
+            <div className={isRect ? 'text-left' : 'text-center'}>
+              <span className="font-display text-base font-extrabold leading-none block">T{t.number}</span>
+              <span className="text-[10px] font-bold text-ink-mute block mt-0.5">{t.seats} seats</span>
+              {activeOrders.length > 0 && (
+                <span className="mt-0.5 chip !py-0 !px-1.5 !text-[9px] bg-ink text-white">{activeOrders.length} active</span>
+              )}
+            </div>
           </div>
         </div>
         <span className={`chip !py-0.5 !text-[10px] ${st.badge}`}>{st.label}</span>
@@ -169,8 +174,8 @@ export function TableFigure({ table: t, settings, activeOrders = [], total = 0, 
           )}
 
           <div className={`flex ${isRect ? 'flex-row items-center gap-5' : 'flex-col items-center gap-1.5'}`}>
-            <div className="bg-white p-1.5 rounded-2xl shadow-sm border border-lav-100">
-              <QRCodeSVG value={qr} size={isRect ? 76 : 64} fgColor="#1d1b2e" />
+            <div className="bg-white p-1.5 rounded-2xl shadow-sm border border-[#374a84]/15">
+              <QRCodeSVG value={qr} size={isRect ? 76 : 64} level="M" fgColor="#28396b" />
             </div>
             <div className={isRect ? 'text-left' : 'text-center'}>
               <p className="font-display text-2xl font-extrabold leading-none">Table {t.number}</p>

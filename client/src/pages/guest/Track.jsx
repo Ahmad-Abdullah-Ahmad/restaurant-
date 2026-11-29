@@ -2,14 +2,28 @@ import { useEffect, useState } from 'react';
 import { useParams, useSearchParams } from 'react-router-dom';
 import { io } from 'socket.io-client';
 import toast from 'react-hot-toast';
-import { Phone, ExternalLink, Clock, Bike, BadgeCheck, MapPin, Search, Star } from 'lucide-react';
+import { Phone, ExternalLink, Clock, Bike, BadgeCheck, MapPin, Search, Star, PackageCheck, ShoppingBag, ArrowLeft } from 'lucide-react';
 import { api } from '../../lib/api';
 import { useTick } from '../../lib/live';
 import { money, STATUS, mmss, haversineKm, chime } from '../../lib/utils';
 import { Spinner, StatusBadge } from '../../components/ui';
+import { YdcWordmark } from '../../components/Icons';
 import MapView from '../../components/MapView';
 
-const STEPS = ['pending', 'preparing', 'ready', 'out_for_delivery', 'delivered'];
+const DELIVERY_STEPS = [
+  { key: 'pending', label: 'Placed' },
+  { key: 'preparing', label: 'Cooking' },
+  { key: 'ready', label: 'Ready' },
+  { key: 'out_for_delivery', label: 'On the way' },
+  { key: 'delivered', label: 'Completed' },
+];
+
+const TAKEAWAY_STEPS = [
+  { key: 'pending', label: 'Placed' },
+  { key: 'preparing', label: 'Preparing' },
+  { key: 'ready', label: 'Ready for Pickup' },
+  { key: 'completed', label: 'Order Completed' },
+];
 
 export default function Track() {
   useTick(1000);
@@ -24,7 +38,12 @@ export default function Track() {
 
   useEffect(() => {
     load();
-    const s = io({ auth: { orderId, orderToken: t }, transports: ['websocket', 'polling'] });
+    const s = io('/', { auth: { orderId, orderToken: t }, transports: ['polling', 'websocket'] });
+    let didConnect = false;
+    s.on('connect', () => {
+      if (didConnect) load();
+      didConnect = true;
+    });
     s.on('order:update', (o) => {
       setData((prev) => {
         if (prev?.order && prev.order.status !== o.status) {
@@ -38,7 +57,13 @@ export default function Track() {
     s.on('rider:location', ({ location }) => {
       setData((prev) => (prev?.rider ? { ...prev, rider: { ...prev.rider, location } } : prev));
     });
-    return () => s.disconnect();
+    const poll = setInterval(() => {
+      if (document.visibilityState === 'visible') load();
+    }, 4000);
+    return () => {
+      clearInterval(poll);
+      s.disconnect();
+    };
   }, [orderId, t]);
 
   if (err) {
@@ -55,7 +80,14 @@ export default function Track() {
 
   const { order: o, rider, restaurant: s } = data;
   const cur = s.currency;
-  const stepIdx = STEPS.indexOf(o.status === 'accepted' ? 'pending' : o.status);
+  const isTakeaway = o.type === 'takeaway';
+  const steps = isTakeaway ? TAKEAWAY_STEPS : DELIVERY_STEPS;
+  const normalizedStatus = o.status === 'accepted'
+    ? 'pending'
+    : !isTakeaway && o.status === 'completed'
+      ? 'delivered'
+      : o.status;
+  const stepIdx = steps.findIndex((st) => st.key === normalizedStatus);
   const etaMs = new Date(o.eta).getTime() - Date.now();
 
   const markers = [
@@ -69,14 +101,22 @@ export default function Track() {
     : [];
 
   return (
-    <div className="min-h-screen max-w-2xl mx-auto p-4 pb-16 space-y-4">
-      <header className="card p-5 flex items-center justify-between">
-        <div>
-          <p className="text-xs font-extrabold uppercase text-ink-mute">{s.restaurantName} · Live Tracking</p>
-          <h1 className="font-display text-3xl font-extrabold">Order #{o.code}</h1>
+    <div className="min-h-screen w-full pb-16 flex flex-col">
+      <header className="sticky top-0 z-[500] w-full backdrop-blur-xl bg-white/95 border-b border-[#374a84]/15 px-4 md:px-6 py-3 flex items-center justify-between gap-3">
+        <div className="flex items-center gap-3">
+          <YdcWordmark height={32} />
+          <div className="pl-3 border-l border-[#374a84]/15">
+            <p className="text-[11px] font-extrabold uppercase text-ink-mute leading-none">Live Tracking</p>
+            <h1 className="font-display text-2xl font-extrabold leading-none mt-0.5">Order #{o.code}</h1>
+          </div>
         </div>
-        <StatusBadge status={o.status} />
+        <div className="flex items-center gap-2">
+          <a href="/order" className="btn-ghost btn-sm"><ArrowLeft size={14} /> Menu</a>
+          <StatusBadge status={o.status} />
+        </div>
       </header>
+
+      <div className="w-full max-w-2xl mx-auto p-4 space-y-4">
 
       {o.delay && (
         <div className="card p-4 bg-peach-100 border-2 border-peach-300 text-sm">
@@ -85,12 +125,40 @@ export default function Track() {
         </div>
       )}
 
-      <div className="card p-5 space-y-3">
-        <div className="grid grid-cols-5 gap-1.5">
-          {STEPS.map((st, idx) => (
-            <div key={st} className="text-center">
-              <div className={`h-2.5 rounded-full mb-1.5 ${idx <= stepIdx ? 'bg-gradient-to-r from-lav-400 to-mint-400' : 'bg-lav-100'}`} />
-              <span className={`text-[10px] font-bold ${idx <= stepIdx ? 'text-ink' : 'text-ink-mute'}`}>{STATUS[st].label}</span>
+      {isTakeaway && o.status === 'ready' && (
+        <div className="card p-4 bg-mint-50 border-2 border-mint-300 text-sm flex items-start gap-3">
+          <div className="h-10 w-10 rounded-xl bg-mint-200 text-emerald-800 grid place-items-center shrink-0">
+            <ShoppingBag size={20} />
+          </div>
+          <div>
+            <p className="font-bold text-emerald-900">Your takeaway order is ready for pickup!</p>
+            <p className="text-xs font-medium text-emerald-800 mt-0.5">Please collect Order #{o.code} from the pickup counter.</p>
+          </div>
+        </div>
+      )}
+
+      {['completed', 'delivered'].includes(o.status) && (
+        <div className="card p-4 bg-mint-100 border-2 border-mint-300 text-sm flex items-start gap-3">
+          <div className="h-10 w-10 rounded-xl bg-white text-emerald-700 grid place-items-center shrink-0 shadow-sm">
+            <PackageCheck size={20} />
+          </div>
+          <div>
+            <p className="font-bold text-emerald-900">Order Completed</p>
+            <p className="text-xs font-medium text-emerald-800 mt-0.5">
+              {isTakeaway
+                ? `Your order has been handed over${o.handedOverBy ? ` by ${o.handedOverBy}` : ''}. Thank you for visiting ${s.restaurantName}!`
+                : `Your delivery is complete. Thank you for ordering from ${s.restaurantName}!`}
+            </p>
+          </div>
+        </div>
+      )}
+
+      <div className="card p-4 sm:p-5 space-y-3">
+        <div className={`grid ${isTakeaway ? 'grid-cols-4' : 'grid-cols-5'} gap-1.5`}>
+          {steps.map((st, idx) => (
+            <div key={st.key} className="text-center min-w-0">
+              <div className={`h-2.5 rounded-full mb-1.5 ${idx <= stepIdx ? 'bg-gradient-to-r from-lav-500 to-mint-400' : 'bg-lav-100'}`} />
+              <span className={`text-[10px] sm:text-xs font-bold leading-tight block break-words ${idx <= stepIdx ? 'text-ink' : 'text-ink-mute'}`}>{st.label}</span>
             </div>
           ))}
         </div>
@@ -130,12 +198,15 @@ export default function Track() {
         </div>
       )}
 
-      <div className="card p-5 space-y-2 text-sm">
+      <div className="card p-5 space-y-2.5 text-sm">
         <p className="label">Order summary</p>
         {o.items.map((i) => (
-          <div key={i.id} className="flex justify-between">
-            <span>{i.qty}x {i.name}</span>
-            <span className="font-bold">{money(i.price * i.qty, cur)}</span>
+          <div key={i.id} className="flex items-center justify-between gap-2.5">
+            <span className="inline-flex items-center gap-2 min-w-0">
+              {i.image && <img src={i.image} alt={i.name} className="h-9 w-9 rounded-lg object-contain bg-[#f5f7fc] border border-[#374a84]/15 shrink-0 p-0.5" />}
+              <span className="truncate font-semibold">{i.qty}x {i.name}</span>
+            </span>
+            <span className="font-bold shrink-0">{money(i.price * i.qty, cur)}</span>
           </div>
         ))}
         <div className="border-t border-lav-100 pt-2 flex justify-between font-display text-xl font-extrabold">
@@ -154,6 +225,7 @@ export default function Track() {
           </div>
         </div>
       )}
+      </div>
     </div>
   );
 }

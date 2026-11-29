@@ -8,6 +8,17 @@ import { AuthProvider } from './lib/auth';
 import DynamicBg from './components/DynamicBg';
 import './index.css';
 
+// Ensure browser tab bar displays the official YDC favicon instead of any stale cached icon
+(() => {
+  document.title = 'YDC · Your Daily Coffee';
+  document.querySelectorAll('link[rel*="icon"]').forEach((el) => el.remove());
+  const link = document.createElement('link');
+  link.rel = 'icon';
+  link.type = 'image/png';
+  link.href = '/ydc/favicon.png?v=3';
+  document.head.appendChild(link);
+})();
+
 class ErrorBoundary extends React.Component {
   constructor(props) {
     super(props);

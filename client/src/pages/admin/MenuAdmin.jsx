@@ -68,9 +68,11 @@ export default function MenuAdmin() {
           <div key={m.id} className={`card p-5 ${!m.available && 'opacity-60'}`}>
             <div className="flex justify-between items-start gap-2">
               {m.image ? (
-                <img src={m.image} alt={m.name} className="h-20 w-20 rounded-2xl object-cover border border-lav-100 shadow-sm" />
+                <div className="h-24 w-24 rounded-xl bg-[#f5f7fc] border border-[#374a84]/15 p-1 flex items-center justify-center shrink-0">
+                  <img src={m.image} alt={m.name} className="h-full w-full object-contain rounded-lg" />
+                </div>
               ) : (
-                <div className="h-16 w-16 rounded-2xl bg-lav-50 text-lav-600 grid place-items-center">
+                <div className="h-20 w-20 rounded-xl bg-lav-50 text-lav-600 grid place-items-center shrink-0">
                   <CategoryIcon categoryId={m.categoryId} size={28} />
                 </div>
               )}

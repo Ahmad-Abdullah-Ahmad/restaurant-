@@ -1,5 +1,5 @@
 import { createContext, useContext, useEffect, useState, useCallback } from 'react';
-import { api, setToken, getToken } from './api';
+import { api, setToken, getToken, lockTabToken } from './api';
 
 const AuthCtx = createContext(null);
 
@@ -9,7 +9,9 @@ export function AuthProvider({ children }) {
   const [loading, setLoading] = useState(!!getToken());
 
   useEffect(() => {
-    if (!getToken()) return;
+    const initialTok = getToken();
+    if (!initialTok) return;
+    lockTabToken(initialTok);
     api.get('/auth/me')
       .then((d) => { setUser(d.user); setPermissions(d.permissions); })
       .catch(() => setToken(null))

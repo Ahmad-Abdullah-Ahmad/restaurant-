@@ -22,7 +22,7 @@ export default function Orders() {
   return (
     <div>
       <PageHeader title="Orders" icon={ReceiptText} sub="Every order from QR, POS, and online — moving in real time.">
-        <input className="input !w-56" placeholder="Search #, name, table..." value={q} onChange={(e) => setQ(e.target.value)} />
+        <input className="input w-full sm:w-56" placeholder="Search #, name, table..." value={q} onChange={(e) => setQ(e.target.value)} />
         <Segmented
           value={type}
           onChange={setType}
@@ -37,11 +37,11 @@ export default function Orders() {
       </PageHeader>
 
       {view === 'board' ? (
-        <div className="flex gap-4 overflow-x-auto pb-4 no-scrollbar">
+        <div className="flex gap-3.5 sm:gap-4 overflow-x-auto pb-4 no-scrollbar snap-x snap-mandatory">
           {LANES.map((s) => {
             const list = orders.filter((o) => o.status === s);
             return (
-              <div key={s} className="min-w-[290px] w-[290px] shrink-0">
+              <div key={s} className="min-w-[265px] w-[80vw] sm:w-[290px] shrink-0 snap-start">
                 <div className="flex items-center gap-2 mb-3 px-1">
                   <span className={`h-2.5 w-2.5 rounded-full ${STATUS[s].dot}`} />
                   <h3 className="font-extrabold inline-flex items-center gap-1.5"><StatusIcon status={s} size={15} /> {STATUS[s].label}</h3>

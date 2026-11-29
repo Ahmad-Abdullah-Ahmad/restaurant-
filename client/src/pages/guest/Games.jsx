@@ -325,7 +325,7 @@ export default function Games() {
         <button
           onClick={() => setMode('solo')}
           className={`rounded-2xl p-3 font-extrabold text-sm flex items-center justify-center gap-2 transition ${
-            mode === 'solo' ? 'bg-ink text-white shadow-[0_3px_0_0_#a083ff]' : 'bg-white border border-lav-100 text-ink-soft'
+            mode === 'solo' ? 'bg-lav-600 text-white shadow-[0_3px_0_0_#162347]' : 'bg-white border border-lav-100 text-ink-soft'
           }`}
         >
           <Gamepad2 size={16} /> Waiting Arcade

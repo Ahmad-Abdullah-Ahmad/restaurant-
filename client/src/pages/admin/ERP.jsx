@@ -17,7 +17,7 @@ export default function ERP() {
   const inv = live.inventory || [];
 
   const load = () => api.get('/inventory').then((d) => setExtra({ suppliers: d.suppliers, movements: d.movements })).catch(() => {});
-  useEffect(() => { load(); }, [inv.map((i) => i.stock).join()]);
+  useEffect(() => { load(); }, [inv.length, inv.map((i) => i.stock).join(), live.erpRev]);
 
   const low = inv.filter((i) => i.stock <= i.minStock);
   const value = inv.reduce((s, i) => s + i.stock * i.costPerUnit, 0);

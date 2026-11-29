@@ -7,6 +7,7 @@ import { useAuth } from '../lib/auth';
 import { useLive } from '../lib/live';
 import { money, haversineKm } from '../lib/utils';
 import { StatusBadge, Empty } from '../components/ui';
+import { YdcWordmark } from '../components/Icons';
 import MapView from '../components/MapView';
 
 export default function Rider() {
@@ -101,7 +102,7 @@ export default function Rider() {
   };
 
   const markers = [
-    { id: 'hq', position: hq, kind: 'restaurant', ring: '#a083ff', size: 42, popup: <b>{s.restaurantName}</b> },
+    { id: 'hq', position: hq, kind: 'restaurant', ring: '#274393', size: 42, popup: <b>{s.restaurantName}</b> },
     { id: 'me', position: curPos, kind: 'rider', ring: '#3fcf93', size: 46, pulse: true, popup: <b>You ({me?.riderCode})</b> },
     ...active.filter((o) => o.customer?.location).map((o) => ({
       id: o.id, position: o.customer.location, kind: 'home', ring: '#ff8a5c', size: 40,
@@ -114,11 +115,11 @@ export default function Rider() {
   }));
 
   return (
-    <div className="min-h-screen max-w-4xl mx-auto p-4 pb-16 space-y-5">
-      <header className="card p-4 flex flex-wrap items-center justify-between gap-3">
+    <div className="min-h-screen w-full flex flex-col">
+      <header className="sticky top-0 z-[500] w-full backdrop-blur-xl bg-white/95 border-b border-[#374a84]/15 px-4 md:px-6 py-3 flex flex-wrap items-center justify-between gap-3">
         <div className="flex items-center gap-3">
-          <div className="h-12 w-12 rounded-2xl bg-sky2-100 text-sky-700 grid place-items-center"><Bike size={24} /></div>
-          <div>
+          <YdcWordmark height={32} />
+          <div className="pl-3 border-l border-[#374a84]/15">
             <div className="flex items-center gap-2">
               <h1 className="font-display text-xl font-extrabold">{me?.name}</h1>
               <span className="chip bg-ink text-white"><BadgeCheck size={12} /> {me?.riderCode || 'RDR'}</span>
@@ -145,6 +146,7 @@ export default function Rider() {
         </div>
       </header>
 
+      <div className="w-full max-w-4xl mx-auto p-4 pb-16 space-y-5">
       <MapView center={curPos} markers={markers} lines={lines} height={320} />
 
       <div>
@@ -167,9 +169,17 @@ export default function Rider() {
                       ~{haversineKm(curPos, o.customer.location).toFixed(1)} km from you
                     </p>
                   )}
-                  <p className="text-xs text-ink-soft pt-1">
-                    {o.items.map((i) => `${i.qty}x ${i.name}`).join(', ')}
-                  </p>
+                  <div className="flex flex-wrap gap-1.5 pt-1.5">
+                    {o.items.map((i) => {
+                      const img = i.image || (live.menu || []).find((m) => m.id === i.menuId)?.image;
+                      return (
+                        <span key={i.id} className="inline-flex items-center gap-1.5 bg-white border border-[#374a84]/10 rounded-lg px-2 py-1 text-xs font-semibold text-ink-soft">
+                          {img && <img src={img} alt={i.name} className="h-6 w-6 rounded object-contain bg-[#f5f7fc]" />}
+                          {i.qty}x {i.name}
+                        </span>
+                      );
+                    })}
+                  </div>
                 </div>
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <div>
@@ -220,6 +230,7 @@ export default function Rider() {
           </div>
         </div>
       )}
+      </div>
     </div>
   );
 }
