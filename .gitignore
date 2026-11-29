@@ -5,7 +5,9 @@ client/dist/
 server/data/*.json
 .env
 .env.*
+!.env.example
 .DS_Store
 *.log
 Screenshot*.png
 client 1 YDC shop/
+.vercel

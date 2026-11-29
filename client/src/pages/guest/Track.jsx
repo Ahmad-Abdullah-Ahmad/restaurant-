@@ -38,13 +38,14 @@ export default function Track() {
 
   useEffect(() => {
     load();
-    const s = io('/', { auth: { orderId, orderToken: t }, transports: ['polling', 'websocket'] });
+    const isServerless = /\.vercel\.app$/i.test(window.location.hostname);
+    const s = isServerless ? null : io('/', { auth: { orderId, orderToken: t }, transports: ['polling', 'websocket'] });
     let didConnect = false;
-    s.on('connect', () => {
+    s?.on('connect', () => {
       if (didConnect) load();
       didConnect = true;
     });
-    s.on('order:update', (o) => {
+    s?.on('order:update', (o) => {
       setData((prev) => {
         if (prev?.order && prev.order.status !== o.status) {
           chime('done');
@@ -54,7 +55,7 @@ export default function Track() {
       });
       if (o.riderId) load();
     });
-    s.on('rider:location', ({ location }) => {
+    s?.on('rider:location', ({ location }) => {
       setData((prev) => (prev?.rider ? { ...prev, rider: { ...prev.rider, location } } : prev));
     });
     const poll = setInterval(() => {
@@ -62,7 +63,7 @@ export default function Track() {
     }, 4000);
     return () => {
       clearInterval(poll);
-      s.disconnect();
+      s?.disconnect();
     };
   }, [orderId, t]);
 

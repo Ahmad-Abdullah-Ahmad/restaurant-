@@ -39,21 +39,22 @@ export default function OnlineOrder() {
       }).catch(() => {});
     };
     syncInfo(true);
-    const sock = io('/', { transports: ['polling', 'websocket'] });
+    const isServerless = /\.vercel\.app$/i.test(window.location.hostname);
+    const sock = isServerless ? null : io('/', { transports: ['polling', 'websocket'] });
     let didConnect = false;
-    sock.on('connect', () => {
+    sock?.on('connect', () => {
       if (didConnect) syncInfo(false);
       didConnect = true;
     });
-    sock.on('menu:update', (m) => setInfo((prev) => (prev ? { ...prev, ...m } : prev)));
-    sock.on('deals:update', (dl) => setInfo((prev) => (prev ? { ...prev, ...(Array.isArray(dl) ? { deals: dl } : dl) } : prev)));
-    sock.on('settings:update', (st) => setInfo((prev) => (prev ? { ...prev, settings: st } : prev)));
+    sock?.on('menu:update', (m) => setInfo((prev) => (prev ? { ...prev, ...m } : prev)));
+    sock?.on('deals:update', (dl) => setInfo((prev) => (prev ? { ...prev, ...(Array.isArray(dl) ? { deals: dl } : dl) } : prev)));
+    sock?.on('settings:update', (st) => setInfo((prev) => (prev ? { ...prev, settings: st } : prev)));
     const poll = setInterval(() => {
       if (document.visibilityState === 'visible') syncInfo(false);
     }, 4000);
     return () => {
       clearInterval(poll);
-      sock.disconnect();
+      sock?.disconnect();
     };
   }, []);
 

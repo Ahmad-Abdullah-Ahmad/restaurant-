@@ -71,9 +71,10 @@ export default function TableApp() {
 
     syncTable(true);
 
-    const s = io('/', { auth: { tableId, tableToken: token }, transports: ['polling', 'websocket'] });
+    const isServerless = /\.vercel\.app$/i.test(window.location.hostname);
+    const s = isServerless ? null : io('/', { auth: { tableId, tableToken: token }, transports: ['polling', 'websocket'] });
     let didConnect = false;
-    s.on('connect', () => {
+    s?.on('connect', () => {
       if (didConnect) syncTable(false);
       didConnect = true;
     });
@@ -85,8 +86,8 @@ export default function TableApp() {
       return cp;
     };
 
-    s.on('order:new', (o) => setOrders((prev) => upsert(prev, o)));
-    s.on('order:update', (o) => {
+    s?.on('order:new', (o) => setOrders((prev) => upsert(prev, o)));
+    s?.on('order:update', (o) => {
       setOrders((prev) => {
         const old = prev.find((x) => x.id === o.id);
         if (old && !old.delay && o.delay) {
@@ -103,15 +104,15 @@ export default function TableApp() {
         return upsert(prev, o);
       });
     });
-    s.on('request:new', (r) => setRequests((prev) => upsert(prev, r)));
-    s.on('request:update', (r) => {
+    s?.on('request:new', (r) => setRequests((prev) => upsert(prev, r)));
+    s?.on('request:update', (r) => {
       setRequests((prev) => upsert(prev, r).filter((x) => x.status !== 'resolved'));
       if (r.status === 'acknowledged') toast.success(`${r.ackBy || 'Staff'} is on the way`);
       if (r.status === 'resolved') toast.success(`${r.label} completed`);
     });
-    s.on('menu:update', (m) => setInfo((prev) => (prev ? { ...prev, ...m } : prev)));
-    s.on('deals:update', (dl) => setInfo((prev) => (prev ? { ...prev, ...(Array.isArray(dl) ? { deals: dl } : dl) } : prev)));
-    s.on('settings:update', (st) => setInfo((prev) => (prev ? { ...prev, settings: st } : prev)));
+    s?.on('menu:update', (m) => setInfo((prev) => (prev ? { ...prev, ...m } : prev)));
+    s?.on('deals:update', (dl) => setInfo((prev) => (prev ? { ...prev, ...(Array.isArray(dl) ? { deals: dl } : dl) } : prev)));
+    s?.on('settings:update', (st) => setInfo((prev) => (prev ? { ...prev, settings: st } : prev)));
 
     const poll = setInterval(() => {
       if (document.visibilityState === 'visible') syncTable(false);
@@ -119,7 +120,7 @@ export default function TableApp() {
 
     return () => {
       clearInterval(poll);
-      s.disconnect();
+      s?.disconnect();
     };
   }, [tableId, token]);
 
