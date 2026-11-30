@@ -85,7 +85,7 @@ export default function Tables() {
           {filtered.map((t) => (
             <button key={t.id} onClick={() => setParams({ open: t.id })} className="card p-3 sm:p-5 text-center hover:-translate-y-1 transition min-w-0">
               <div className="bg-white rounded-2xl p-2 sm:p-3 inline-block max-w-full">
-                <QRCodeSVG value={tableQrUrl(t, live.settings)} size={132} className="w-full max-w-[132px] h-auto" fgColor="#28396b" />
+                <QRCodeSVG value={tableQrUrl(t, live.settings)} size={132} className="w-full max-w-[132px] h-auto" fgColor="#002909" />
               </div>
               <p className="font-display text-xl sm:text-2xl font-extrabold mt-2">Table {t.number}</p>
               <p className="text-xs text-ink-mute font-bold">Scan to order</p>
@@ -149,7 +149,7 @@ function TableDrawer({ table: t, onClose }) {
       <Modal open onClose={onClose} title={`${t.name} · ${t.zone}`} wide>
         <div className="grid md:grid-cols-[220px_1fr] gap-6">
           <div className="text-center">
-            <div className="bg-white rounded-3xl p-4 border border-[#374a84]/15 inline-block"><QRCodeSVG value={url} size={180} level="M" fgColor="#28396b" includeMargin={false} /></div>
+            <div className="bg-[#FFFCF7] rounded-3xl p-4 border border-[#002909]/15 inline-block"><QRCodeSVG value={url} size={180} level="M" fgColor="#002909" includeMargin={false} /></div>
             <div className="flex justify-center gap-2 mt-3">
               <button className="btn-ghost btn-sm" onClick={() => { navigator.clipboard?.writeText(url); toast.success('Link copied'); }}><Copy size={14} /></button>
               <a className="btn-ghost btn-sm" href={url} target="_blank" rel="noreferrer"><ExternalLink size={14} /> Guest view</a>
@@ -286,7 +286,7 @@ function PrintQRs({ open, onClose, tables, settings }) {
         {tables.map((t) => (
           <div key={t.id} className="c border-2 border-dashed border-lav-200 rounded-3xl p-4 text-center">
             <p style={{ fontWeight: 800 }}>{settings?.restaurantName}</p>
-            <QRCodeSVG value={tableQrUrl(t, settings)} size={150} level="M" fgColor="#28396b" />
+            <QRCodeSVG value={tableQrUrl(t, settings)} size={150} level="M" fgColor="#002909" />
             <h2 className="font-display text-2xl font-extrabold">Table {t.number}</h2>
             <p className="text-xs text-ink-mute">Scan to order · call staff · play games · music</p>
           </div>

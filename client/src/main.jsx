@@ -8,14 +8,14 @@ import { AuthProvider } from './lib/auth';
 import DynamicBg from './components/DynamicBg';
 import './index.css';
 
-// Ensure browser tab bar displays the official YDC favicon instead of any stale cached icon
+// Ensure browser tab bar displays the official Tribal Cafe favicon
 (() => {
-  document.title = 'YDC · Your Daily Coffee';
+  document.title = 'Tribal Cafe | Specialty Coffee in DHA Lahore';
   document.querySelectorAll('link[rel*="icon"]').forEach((el) => el.remove());
   const link = document.createElement('link');
   link.rel = 'icon';
   link.type = 'image/png';
-  link.href = '/ydc/favicon.png?v=3';
+  link.href = '/tribal/favicon.png?v=4';
   document.head.appendChild(link);
 })();
 
@@ -32,10 +32,10 @@ class ErrorBoundary extends React.Component {
       return (
         <div className="min-h-screen grid place-items-center p-6">
           <div className="card p-8 max-w-md text-center space-y-3">
-            <div className="h-14 w-14 mx-auto rounded-2xl bg-peach-100 text-orange-700 grid place-items-center">
+            <div className="h-14 w-14 mx-auto rounded-2xl bg-peach-100 text-peach-500 grid place-items-center">
               <AlertTriangle size={28} />
             </div>
-            <h2 className="font-display text-2xl font-extrabold">Something went wrong</h2>
+            <h2 className="font-display text-2xl font-semibold">Something went wrong</h2>
             <p className="text-xs text-ink-soft break-words bg-lav-50 rounded-2xl p-3 font-mono">{String(this.state.error?.message || this.state.error)}</p>
             <button className="btn-primary" onClick={() => window.location.reload()}>Reload page</button>
           </div>
@@ -56,7 +56,7 @@ ReactDOM.createRoot(document.getElementById('root')).render(
           <Toaster
             position="top-center"
             toastOptions={{
-              style: { borderRadius: '18px', background: '#1d1b2e', color: '#fff', fontWeight: 700, fontSize: 14, padding: '10px 14px' },
+              style: { borderRadius: '16px', background: '#002909', color: '#EDE6D3', fontWeight: 600, fontSize: 14, padding: '10px 16px', border: '1px solid rgba(237,230,211,0.2)' },
             }}
           />
         </AuthProvider>

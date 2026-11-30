@@ -85,20 +85,20 @@ export default function POS() {
           <div className="grid grid-cols-2 sm:grid-cols-3 2xl:grid-cols-4 gap-3">
             {menu.map((m) => (
               <button key={m.id} onClick={() => add(m)} className={`card-solid p-3 text-left hover:-translate-y-0.5 transition relative flex flex-col ${!m.available && 'opacity-40 grayscale'}`}>
-                <div className="aspect-square w-full bg-[#f5f7fc] rounded-xl border border-[#374a84]/10 overflow-hidden flex items-center justify-center p-1.5">
+                <div className="aspect-square w-full bg-[#F7F3EA] rounded-xl border border-[#002909]/10 overflow-hidden flex items-center justify-center p-1.5">
                   {m.image ? (
                     <img src={m.image} alt={m.name} className="h-full w-full object-contain rounded-lg" />
                   ) : (
-                    <CategoryIcon categoryId={m.categoryId} size={28} className="text-[#374a84]" />
+                    <CategoryIcon categoryId={m.categoryId} size={28} className="text-[#002909]" />
                   )}
                 </div>
-                <p className="font-semibold text-sm text-[#28396b] mt-2.5 leading-snug line-clamp-2">{m.name}</p>
+                <p className="font-semibold text-sm text-[#002909] mt-2.5 leading-snug line-clamp-2">{m.name}</p>
                 {m.description && (
                   <p className="text-xs text-ink-mute mt-1 leading-snug line-clamp-2 flex-1">{m.description}</p>
                 )}
-                <p className="text-sm font-bold text-[#374a84] mt-1.5">{money(m.price, cur)}</p>
+                <p className="text-sm font-bold text-[#995912] mt-1.5">{money(m.price, cur)}</p>
                 {!m.available && <span className="absolute top-2.5 right-2.5 chip bg-red-50 text-red-500">Sold out</span>}
-                {cart.find((c) => c.menuId === m.id) && <span className="absolute top-2.5 right-2.5 h-7 w-7 rounded-full bg-[#374a84] text-white grid place-items-center text-xs font-bold shadow-sm">{cart.find((c) => c.menuId === m.id).qty}</span>}
+                {cart.find((c) => c.menuId === m.id) && <span className="absolute top-2.5 right-2.5 h-7 w-7 rounded-full bg-[#002909] text-[#EDE6D3] grid place-items-center text-xs font-bold shadow-sm">{cart.find((c) => c.menuId === m.id).qty}</span>}
               </button>
             ))}
           </div>
@@ -134,7 +134,7 @@ export default function POS() {
                     <MapView
                       height={170} center={s.location || { lat: 31.52, lng: 74.35 }} fit={false} zoom={13}
                       onPick={(loc) => setCustomer((c) => ({ ...c, location: loc }))}
-                      markers={[{ id: 'hq', position: s.location, kind: 'restaurant', ring: '#274393', size: 34 }, customer.location && { id: 'drop', position: customer.location, kind: 'home', ring: '#c44329', size: 34 }].filter(Boolean)}
+                      markers={[{ id: 'hq', position: s.location, kind: 'restaurant', ring: '#002909', size: 34 }, customer.location && { id: 'drop', position: customer.location, kind: 'home', ring: '#C47B4A', size: 34 }].filter(Boolean)}
                     />
                   </div>
                 </>
@@ -147,7 +147,7 @@ export default function POS() {
               <div key={i.menuId} className="bg-lav-50 rounded-xl p-2.5">
                 <div className="flex items-center gap-2">
                   {i.image ? (
-                    <img src={i.image} alt={i.name} className="h-10 w-10 rounded-lg object-contain bg-white border border-[#374a84]/15 shrink-0 p-0.5" />
+                    <img src={i.image} alt={i.name} className="h-10 w-10 rounded-lg object-contain bg-[#FFFCF7] border border-[#002909]/15 shrink-0 p-0.5" />
                   ) : (
                     <CategoryIcon categoryId={i.categoryId} size={16} className="text-lav-600 shrink-0" />
                   )}

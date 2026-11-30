@@ -92,27 +92,27 @@ export default function Track() {
   const etaMs = new Date(o.eta).getTime() - Date.now();
 
   const markers = [
-    { id: 'hq', position: s.location, kind: 'restaurant', ring: '#a083ff', size: 42, popup: <b>{s.restaurantName}</b> },
-    o.customer?.location && { id: 'home', position: o.customer.location, kind: 'home', ring: '#ff8a5c', size: 42, popup: <b>Your drop-off</b> },
-    rider?.location && { id: 'rider', position: rider.location, kind: 'rider', ring: '#3fcf93', size: 46, pulse: true, popup: <b>{rider.name} ({rider.riderCode})</b> },
+    { id: 'hq', position: s.location, kind: 'restaurant', ring: '#002909', size: 42, popup: <b>{s.restaurantName}</b> },
+    o.customer?.location && { id: 'home', position: o.customer.location, kind: 'home', ring: '#C47B4A', size: 42, popup: <b>Your drop-off</b> },
+    rider?.location && { id: 'rider', position: rider.location, kind: 'rider', ring: '#1D6B37', size: 46, pulse: true, popup: <b>{rider.name} ({rider.riderCode})</b> },
   ].filter(Boolean);
 
   const lines = rider?.location && o.customer?.location
-    ? [{ id: 'route', from: rider.location, to: o.customer.location, color: '#ff8a5c' }]
+    ? [{ id: 'route', from: rider.location, to: o.customer.location, color: '#C47B4A' }]
     : [];
 
   return (
     <div className="min-h-screen w-full pb-16 flex flex-col">
-      <header className="sticky top-0 z-[500] w-full backdrop-blur-xl bg-white/95 border-b border-[#374a84]/15 px-4 md:px-6 py-3 flex items-center justify-between gap-3">
+      <header className="tribal-header px-4 md:px-6 py-3 flex items-center justify-between gap-3">
         <div className="flex items-center gap-3">
-          <YdcWordmark height={32} />
-          <div className="pl-3 border-l border-[#374a84]/15">
-            <p className="text-[11px] font-extrabold uppercase text-ink-mute leading-none">Live Tracking</p>
-            <h1 className="font-display text-2xl font-extrabold leading-none mt-0.5">Order #{o.code}</h1>
+          <YdcWordmark height={34} />
+          <div className="pl-3 border-l border-[#EDE6D3]/20">
+            <p className="text-[11px] font-bold uppercase text-[#EDE6D3]/75 leading-none">Live Tracking</p>
+            <h1 className="font-display text-2xl font-medium text-[#EDE6D3] leading-none mt-0.5">Order #{o.code}</h1>
           </div>
         </div>
         <div className="flex items-center gap-2">
-          <a href="/order" className="btn-ghost btn-sm"><ArrowLeft size={14} /> Menu</a>
+          <a href="/order" className="btn-sm btn bg-[#EDE6D3]/15 border border-[#EDE6D3]/25 text-[#EDE6D3] hover:bg-[#EDE6D3]/25"><ArrowLeft size={14} /> Menu</a>
           <StatusBadge status={o.status} />
         </div>
       </header>
@@ -204,7 +204,7 @@ export default function Track() {
         {o.items.map((i) => (
           <div key={i.id} className="flex items-center justify-between gap-2.5">
             <span className="inline-flex items-center gap-2 min-w-0">
-              {i.image && <img src={i.image} alt={i.name} className="h-9 w-9 rounded-lg object-contain bg-[#f5f7fc] border border-[#374a84]/15 shrink-0 p-0.5" />}
+              {i.image && <img src={i.image} alt={i.name} className="h-9 w-9 rounded-lg object-contain bg-[#F7F3EA] border border-[#002909]/15 shrink-0 p-0.5" />}
               <span className="truncate font-semibold">{i.qty}x {i.name}</span>
             </span>
             <span className="font-bold shrink-0">{money(i.price * i.qty, cur)}</span>

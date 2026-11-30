@@ -42,7 +42,6 @@ export default function DealsSlider({ deals = [], cur = 'Rs', cart = [], onAddDe
     if (count <= 1) return;
     const el = trackRef.current;
     if (!el) return;
-    // Allow vertical mouse wheel to glide horizontally across deals when not already scrolling horizontally
     if (Math.abs(e.deltaY) > Math.abs(e.deltaX)) {
       const maxScroll = el.scrollWidth - el.clientWidth;
       const canRight = e.deltaY > 0 && el.scrollLeft < maxScroll - 2;
@@ -61,7 +60,7 @@ export default function DealsSlider({ deals = [], cur = 'Rs', cart = [], onAddDe
         <h2 className={`ydc-heading leading-none ${compact ? 'text-xl' : 'text-2xl'}`}>
           Featured Deals
         </h2>
-        <span className="chip !py-0.5 bg-lav-100 text-lav-600">
+        <span className="chip !py-0.5 bg-[#EDE6D3] text-[#572907]">
           {count} {count === 1 ? 'deal' : 'deals'}
         </span>
       </div>
@@ -97,15 +96,15 @@ export default function DealsSlider({ deals = [], cur = 'Rs', cart = [], onAddDe
               }`}
             >
               <div
-                className={`card h-full ${compact ? 'p-4' : 'p-5 md:p-6'} border-2 ${
+                className={`card h-full ${compact ? 'p-4' : 'p-5 md:p-6'} border ${
                   isLive
-                    ? 'border-lav-200 bg-gradient-to-br from-white via-lav-50/55 to-mint-50/40'
-                    : 'border-butter-200 bg-gradient-to-br from-white via-butter-50/45 to-peach-50/40'
+                    ? 'border-[#002909]/20 bg-gradient-to-br from-[#FFFCF7] via-[#F7F3EA] to-[#EDE6D3]/65'
+                    : 'border-[#C47B4A]/30 bg-gradient-to-br from-[#FFFCF7] via-[#FBF8F1] to-[#F6E8DA]/60'
                 }`}
               >
                 <div className={`flex ${compact ? 'items-start gap-3.5' : 'flex-col sm:flex-row sm:items-center gap-4 md:gap-5'}`}>
                   {d.image ? (
-                    <div className={`${compact ? 'h-20 w-20' : 'h-24 w-24 md:h-28 md:w-28'} rounded-2xl bg-[#f5f7fc] border border-[#374a84]/15 p-1 flex items-center justify-center shrink-0 shadow-soft`}>
+                    <div className={`${compact ? 'h-20 w-20' : 'h-24 w-24 md:h-28 md:w-28'} rounded-2xl bg-[#F7F3EA] border border-[#002909]/15 p-1 flex items-center justify-center shrink-0 shadow-soft`}>
                       <img
                         src={d.image}
                         alt={d.title}
@@ -117,8 +116,8 @@ export default function DealsSlider({ deals = [], cur = 'Rs', cart = [], onAddDe
                     <div
                       className={`${compact ? 'h-16 w-16' : 'h-20 w-20 md:h-24 md:w-24'} rounded-2xl grid place-items-center shrink-0 shadow-sm ${
                         isLive
-                          ? 'bg-lav-100 text-lav-600'
-                          : 'bg-butter-100 text-amber-800'
+                          ? 'bg-lav-100 text-[#002909]'
+                          : 'bg-peach-100 text-[#995912]'
                       }`}
                     >
                       <Tag size={compact ? 26 : 34} />
@@ -128,33 +127,33 @@ export default function DealsSlider({ deals = [], cur = 'Rs', cart = [], onAddDe
                   <div className="flex-1 min-w-0">
                     <div className="flex flex-wrap items-center gap-1.5 mb-1.5">
                       {d.badge && (
-                        <span className="chip !py-0.5 bg-lav-100 text-lav-600">
+                        <span className="chip !py-0.5 bg-[#EDE6D3] text-[#572907]">
                           <Sparkles size={11} /> {d.badge}
                         </span>
                       )}
                       {savings > 0 && (
-                        <span className="chip !py-0.5 bg-mint-200 text-emerald-800">
+                        <span className="chip !py-0.5 bg-mint-200 text-emerald-900">
                           Save {savings}%
                         </span>
                       )}
                       {!isLive && (
-                        <span className="chip !py-0.5 bg-butter-200 text-amber-900 font-mono">
+                        <span className="chip !py-0.5 bg-peach-100 text-[#995912] font-mono">
                           <Clock size={11} /> Starts in {countdownText(d.st.ms)}
                         </span>
                       )}
                       {isLive && d.st.ms > 0 && (
-                        <span className="chip !py-0.5 bg-peach-100 text-orange-800 font-mono">
+                        <span className="chip !py-0.5 bg-peach-100 text-[#995912] font-mono">
                           <Clock size={11} /> Ends in {countdownText(d.st.ms)}
                         </span>
                       )}
                       {isLive && !d.st.ms && (
-                        <span className="chip !py-0.5 bg-mint-100 text-emerald-700">
+                        <span className="chip !py-0.5 bg-mint-100 text-emerald-800">
                           Live Now
                         </span>
                       )}
                     </div>
 
-                    <h3 className={`font-display font-extrabold leading-tight ${compact ? 'text-lg' : 'text-xl md:text-2xl'}`}>
+                    <h3 className={`font-display font-semibold leading-tight text-[#002909] ${compact ? 'text-lg' : 'text-xl md:text-2xl'}`}>
                       {d.title}
                     </h3>
                     {d.description && (
@@ -162,16 +161,16 @@ export default function DealsSlider({ deals = [], cur = 'Rs', cart = [], onAddDe
                     )}
                     <div className="flex flex-wrap items-center gap-2 mt-2">
                       {(d.items || []).map((i, idx2) => (
-                        <span key={`${i.menuId}-${idx2}`} className="inline-flex items-center gap-1.5 bg-white/90 border border-[#374a84]/10 rounded-lg px-2 py-1 text-xs font-semibold text-[#28396b]">
-                          {i.image && <img src={i.image} alt={i.name} draggable={false} className="h-5 w-5 rounded object-contain bg-[#f5f7fc]" />}
+                        <span key={`${i.menuId}-${idx2}`} className="inline-flex items-center gap-1.5 bg-[#FFFCF7] border border-[#002909]/15 rounded-lg px-2 py-1 text-xs font-semibold text-[#002909]">
+                          {i.image && <img src={i.image} alt={i.name} draggable={false} className="h-5 w-5 rounded object-contain bg-[#F7F3EA]" />}
                           {i.qty}x {i.name}
                         </span>
                       ))}
                     </div>
 
-                    <div className="flex flex-wrap items-center justify-between gap-2 mt-3 pt-2.5 border-t border-lav-100/80">
+                    <div className="flex flex-wrap items-center justify-between gap-2 mt-3 pt-2.5 border-t border-[#002909]/10">
                       <div className="flex items-baseline gap-2">
-                        <span className={`font-display font-extrabold text-lav-600 ${compact ? 'text-xl' : 'text-2xl'}`}>
+                        <span className={`font-display font-semibold text-[#995912] ${compact ? 'text-xl' : 'text-2xl'}`}>
                           {money(d.dealPrice, cur)}
                         </span>
                         {d.originalPrice > d.dealPrice && (
@@ -186,7 +185,7 @@ export default function DealsSlider({ deals = [], cur = 'Rs', cart = [], onAddDe
                           <Lock size={13} /> Coming Soon
                         </span>
                       ) : inCart && onModCart ? (
-                        <div className="flex items-center gap-2 bg-ink text-white rounded-xl px-2.5 py-1.5">
+                        <div className="flex items-center gap-2 bg-[#002909] text-[#EDE6D3] rounded-xl px-2.5 py-1.5">
                           <button type="button" onClick={() => onModCart(inCart.key, -1)} aria-label="Decrease quantity">
                             <Minus size={14} />
                           </button>

@@ -95,8 +95,8 @@ export function TableFigure({ table: t, settings, activeOrders = [], total = 0, 
                 <RequestIcon type={requests[0].type} size={12} />
               </span>
             )}
-            <div className="bg-white p-1 rounded-lg border border-[#374a84]/15 shadow-sm shrink-0">
-              <QRCodeSVG value={qr} size={isRect ? 44 : 46} level="M" fgColor="#28396b" />
+            <div className="bg-[#FFFCF7] p-1 rounded-lg border border-[#002909]/15 shadow-sm shrink-0">
+              <QRCodeSVG value={qr} size={isRect ? 44 : 46} level="M" fgColor="#002909" />
             </div>
             <div className={isRect ? 'text-left' : 'text-center'}>
               <span className="font-display text-base font-extrabold leading-none block">T{t.number}</span>
@@ -174,8 +174,8 @@ export function TableFigure({ table: t, settings, activeOrders = [], total = 0, 
           )}
 
           <div className={`flex ${isRect ? 'flex-row items-center gap-5' : 'flex-col items-center gap-1.5'}`}>
-            <div className="bg-white p-1.5 rounded-2xl shadow-sm border border-[#374a84]/15">
-              <QRCodeSVG value={qr} size={isRect ? 76 : 64} level="M" fgColor="#28396b" />
+            <div className="bg-[#FFFCF7] p-1.5 rounded-2xl shadow-sm border border-[#002909]/15">
+              <QRCodeSVG value={qr} size={isRect ? 76 : 64} level="M" fgColor="#002909" />
             </div>
             <div className={isRect ? 'text-left' : 'text-center'}>
               <p className="font-display text-2xl font-extrabold leading-none">Table {t.number}</p>

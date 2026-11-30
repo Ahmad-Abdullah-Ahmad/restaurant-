@@ -8,7 +8,7 @@ import {
   MapPin, Home, Store, Gamepad2, Heart, Music, Zap, Trophy, TrendingUp,
   TrendingDown, Boxes, Truck, BarChart3, Calculator, Settings, Users,
   AlertTriangle, Check, Circle, Layers, Navigation, Search, Wallet,
-  Leaf, GlassWater, Citrus, PlusCircle,
+  Leaf, GlassWater, Citrus, PlusCircle, Gift, Snowflake,
 } from 'lucide-react';
 
 export const ROLE_ICON = {
@@ -20,18 +20,25 @@ export const ROLE_ICON = {
 };
 
 export const CATEGORY_ICON = {
-  // YDC — Your Daily Coffee Categories
-  c_classics: Coffee,
+  // Official Tribal Cafe Categories
+  c_basics: Coffee,
+  c_v60: Droplets,
   c_signatures: Sparkles,
+  c_rituals: CupSoda,
+  c_winter: Snowflake,
+  c_matcha: Leaf,
+  c_non_coffee: GlassWater,
+  c_deli: Sandwich,
+  c_desserts: CakeSlice,
+  c_gift_shop: Gift,
+  // Legacy / fallback mappings
+  c_classics: Coffee,
   c_frappe: CupSoda,
   c_hot_choco: Flame,
-  c_matcha: Leaf,
   c_daiquiris: Citrus,
   c_iced_teas: GlassWater,
-  c_desserts: CakeSlice,
   c_cravings: UtensilsCrossed,
   c_addons: PlusCircle,
-  // Legacy fallback mappings
   c_burgers: Sandwich,
   c_pizza: Pizza,
   c_desi: Flame,
@@ -101,22 +108,22 @@ export function TypeIcon({ type, size = 13, className = '' }) {
   return <Icon size={size} className={className} />;
 }
 
-export function BrandMark({ size = 28, className = '' }) {
+export function BrandMark({ size = 30, light = false, className = '' }) {
   return (
     <img
-      src="/ydc/logo-wordmark.png"
-      alt="YDC — Your Daily Coffee"
-      style={{ height: Math.max(22, size) }}
+      src={light ? '/tribal/logo-01.png' : '/tribal/logo-03.png'}
+      alt="Tribal — Specialty Coffee"
+      style={{ height: Math.max(24, size) }}
       className={`w-auto object-contain shrink-0 ${className}`}
     />
   );
 }
 
-export function YdcWordmark({ height = 40, className = '' }) {
+export function YdcWordmark({ height = 36, light = false, className = '' }) {
   return (
     <img
-      src="/ydc/logo-wordmark.png"
-      alt="YDC — Your Daily Coffee"
+      src={light ? '/tribal/logo-01.png' : '/tribal/logo-03.png'}
+      alt="Tribal — Specialty Coffee"
       style={{ height }}
       className={`w-auto object-contain shrink-0 ${className}`}
     />
@@ -132,5 +139,5 @@ export {
   MapPin, Home, Store, Gamepad2, Heart, Music, Zap, Trophy, TrendingUp,
   TrendingDown, Boxes, Truck, BarChart3, Calculator, Settings, Users,
   AlertTriangle, Check, Circle, Layers, Navigation, Search, Wallet,
-  Leaf, GlassWater, Citrus, PlusCircle,
+  Leaf, GlassWater, Citrus, PlusCircle, Gift, Snowflake,
 };

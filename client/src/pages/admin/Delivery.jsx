@@ -22,7 +22,7 @@ export default function Delivery() {
   const active = deliveries.filter((o) => ACTIVE.includes(o.status));
 
   const markers = [
-    { id: 'hq', position: hq, kind: 'restaurant', ring: '#274393', bg: '#f2f5fc', size: 46, popup: <b>{s.restaurantName}</b> },
+    { id: 'hq', position: hq, kind: 'restaurant', ring: '#002909', bg: '#FFFCF7', size: 46, popup: <b>{s.restaurantName}</b> },
     ...active.filter((o) => o.customer?.location).map((o) => ({
       id: `o${o.id}`, position: o.customer.location, kind: 'home', ring: '#ffab86', size: 38,
       popup: <div><b>#{o.code}</b> {o.customer.name}<br />{o.customer.address}</div>,

@@ -73,19 +73,19 @@ export default function Kitchen() {
 
   return (
     <div className="min-h-screen w-full flex flex-col">
-      <header className="sticky top-0 z-[500] w-full backdrop-blur-xl bg-white/95 border-b border-[#374a84]/15 px-4 md:px-6 py-3 flex flex-wrap items-center gap-3 justify-between">
+      <header className="tribal-header px-4 md:px-6 py-3 flex flex-wrap items-center gap-3 justify-between">
         <div className="flex items-center gap-3">
           {can('dashboard:view') && (
-            <button className="btn-ghost btn-sm !p-2" onClick={() => nav('/admin')} title="Back to Dashboard">
+            <button className="btn-sm rounded-lg p-2 bg-[#EDE6D3]/15 border border-[#EDE6D3]/25 text-[#EDE6D3] hover:bg-[#EDE6D3]/25" onClick={() => nav('/admin')} title="Back to Dashboard">
               <ArrowLeft size={16} />
             </button>
           )}
-          <YdcWordmark height={32} />
-          <div className="pl-3 border-l border-[#374a84]/15">
-            <h1 className="font-display text-xl md:text-2xl font-extrabold leading-none">
+          <YdcWordmark height={34} />
+          <div className="pl-3 border-l border-[#EDE6D3]/20">
+            <h1 className="font-display text-xl md:text-2xl font-medium text-[#EDE6D3] leading-none">
               Kitchen Display
             </h1>
-            <p className="text-xs font-bold text-ink-mute mt-1">
+            <p className="text-xs font-semibold text-[#EDE6D3]/75 mt-1">
               {counts.newCount} queued · {counts.cooking} cooking · {counts.ready} ready
             </p>
           </div>
@@ -178,7 +178,7 @@ export default function Kitchen() {
                             : 'bg-lav-50/70 border-lav-100 hover:bg-lav-100/70'
                         }`}
                       >
-                        {img && <img src={img} alt={item.name} className="h-10 w-10 rounded-lg object-contain bg-white border border-[#374a84]/15 shrink-0 p-0.5" />}
+                        {img && <img src={img} alt={item.name} className="h-10 w-10 rounded-lg object-contain bg-[#FFFCF7] border border-[#002909]/15 shrink-0 p-0.5" />}
                         <span className="h-7 w-7 rounded-lg bg-white font-display font-bold text-sm grid place-items-center shrink-0 shadow-sm">
                           {item.qty}x
                         </span>
@@ -247,7 +247,7 @@ export default function Kitchen() {
             >
               <div className="flex justify-between items-center gap-2">
                 {m.image ? (
-                  <img src={m.image} alt={m.name} className="h-12 w-12 rounded-xl object-contain bg-white border border-[#374a84]/15 p-0.5 shrink-0" />
+                  <img src={m.image} alt={m.name} className="h-12 w-12 rounded-xl object-contain bg-[#FFFCF7] border border-[#002909]/15 p-0.5 shrink-0" />
                 ) : (
                   <div className="h-10 w-10 rounded-xl bg-white text-lav-600 grid place-items-center shrink-0">
                     <CategoryIcon categoryId={m.categoryId} size={18} />
