@@ -66,7 +66,7 @@ export function OrderCard({ order: o, onOpen, compact = false }) {
             const img = i.image || (live.menu || []).find((m) => m.id === i.menuId)?.image;
             return (
               <li key={i.id} className="flex items-center gap-2 min-w-0">
-                {img && <img src={img} alt={i.name} className="h-7 w-7 rounded-md object-contain bg-[#F7F3EA] border border-[#002909]/15 shrink-0 p-0.5" />}
+                {img && <img src={img} alt={i.name} className="h-7 w-7 rounded-md object-contain bg-[#F7F7F8] border border-[#E5E7EB] shrink-0 p-0.5" />}
                 <span className="truncate font-medium">{i.qty}x {i.name}</span>
               </li>
             );
@@ -133,7 +133,7 @@ export function OrderModal({ order, onClose }) {
               return (
                 <li key={i.id} className="flex items-center justify-between gap-2.5 bg-lav-50 rounded-xl px-3 py-2">
                   <div className="flex items-center gap-2.5 min-w-0">
-                    {img && <img src={i.image || img} alt={i.name} className="h-10 w-10 rounded-lg object-contain bg-[#FFFCF7] border border-[#002909]/15 shrink-0 p-0.5" />}
+                    {img && <img src={i.image || img} alt={i.name} className="h-10 w-10 rounded-lg object-contain bg-white border border-[#E5E7EB] shrink-0 p-0.5" />}
                     <div className="min-w-0">
                       <p className="font-bold text-sm flex items-center gap-1.5">
                         <span className="truncate">{i.qty}x {i.name}</span> {i.done && <Check size={14} className="text-emerald-600 shrink-0" />}

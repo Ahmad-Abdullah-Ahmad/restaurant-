@@ -2,12 +2,12 @@ import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { io } from 'socket.io-client';
 import toast from 'react-hot-toast';
-import { Plus, Minus, Trash2, Bike, ShoppingBag, MapPin, Tag, Search, ArrowRight, Phone, Mail, Clock } from 'lucide-react';
+import { Plus, Minus, Trash2, Bike, ShoppingBag, MapPin, Tag, Search, ArrowRight, Phone, Clock, Star, Info } from 'lucide-react';
 import { api } from '../../lib/api';
 import { useTick } from '../../lib/live';
 import { money, dealState } from '../../lib/utils';
 import { Segmented, Spinner, Modal, Field } from '../../components/ui';
-import { BrandMark, CategoryIcon, YdcWordmark } from '../../components/Icons';
+import { CategoryIcon, YdcWordmark } from '../../components/Icons';
 import MapView from '../../components/MapView';
 import DealsSlider from '../../components/DealsSlider';
 
@@ -16,6 +16,7 @@ export default function OnlineOrder() {
   const nav = useNavigate();
   const [info, setInfo] = useState(null);
   const [cat, setCat] = useState('all');
+  const [q, setQ] = useState('');
   const [type, setType] = useState('delivery');
   const [cart, setCart] = useState([]);
   const [cartOpen, setCartOpen] = useState(false);
@@ -66,7 +67,12 @@ export default function OnlineOrder() {
   if (!info) return <Spinner />;
   const s = info.settings;
   const cur = s.currency;
-  const menu = info.menu.filter((m) => m.available && (cat === 'all' || m.categoryId === cat));
+  const allAvail = info.menu.filter((m) => m.available);
+  const menu = allAvail.filter(
+    (m) =>
+      (cat === 'all' || m.categoryId === cat) &&
+      (!q.trim() || `${m.name} ${m.description || ''}`.toLowerCase().includes(q.toLowerCase())),
+  );
   const visibleDeals = (info.deals || [])
     .map((d) => ({ ...d, st: dealState(d) }))
     .filter((d) => d.st.status === 'live' || d.st.status === 'upcoming')
@@ -127,19 +133,19 @@ export default function OnlineOrder() {
     <>
       <div className={`space-y-2 ${inModal ? '' : 'max-h-56 overflow-y-auto'}`}>
         {cart.map((i) => (
-          <div key={i.key} className="flex items-center gap-2 bg-lav-50 rounded-xl p-2.5 text-sm border border-[#002909]/10">
+          <div key={i.key} className="flex items-center gap-2 bg-[#F7F7F8] rounded-xl p-2.5 text-sm border border-[#E5E7EB]">
             {i.image ? (
-              <img src={i.image} alt={i.name} className="h-10 w-10 rounded-lg object-contain bg-[#FFFCF7] border border-[#002909]/15 shrink-0 p-0.5" />
+              <img src={i.image} alt={i.name} className="h-10 w-10 rounded-lg object-cover bg-white border border-[#E5E7EB] shrink-0" />
             ) : i.dealId ? (
-              <Tag size={15} className="text-[#995912] shrink-0" />
+              <Tag size={15} className="text-[#D70F64] shrink-0" />
             ) : (
-              <CategoryIcon categoryId={i.categoryId} size={15} className="text-[#995912] shrink-0" />
+              <CategoryIcon categoryId={i.categoryId} size={15} className="text-[#D70F64] shrink-0" />
             )}
-            <span className="flex-1 font-semibold min-w-0 truncate text-[#002909]">{i.name}</span>
+            <span className="flex-1 font-semibold min-w-0 truncate text-[#202125]">{i.name}</span>
             <button type="button" onClick={() => mod(i.key, -1)} className="btn-ghost btn-sm !p-1">{i.qty === 1 ? <Trash2 size={12} /> : <Minus size={12} />}</button>
             <span className="font-bold w-4 text-center">{i.qty}</span>
             <button type="button" onClick={() => mod(i.key, 1)} className="btn-ghost btn-sm !p-1"><Plus size={12} /></button>
-            <span className="w-20 text-right font-bold text-xs sm:text-sm shrink-0 text-[#995912]">{money(i.price * i.qty, cur)}</span>
+            <span className="w-20 text-right font-bold text-xs sm:text-sm shrink-0 text-[#D70F64]">{money(i.price * i.qty, cur)}</span>
           </div>
         ))}
         {!cart.length && <p className="text-sm text-ink-mute text-center py-4">Add items from the menu</p>}
@@ -157,8 +163,8 @@ export default function OnlineOrder() {
                 height={190} center={s.location} fit={false} zoom={13}
                 onPick={(loc) => setCustomer((c) => ({ ...c, location: loc }))}
                 markers={[
-                  { id: 'hq', position: s.location, kind: 'restaurant', ring: '#002909', size: 34 },
-                  customer.location && { id: 'drop', position: customer.location, kind: 'home', ring: '#C47B4A', size: 36 },
+                  { id: 'hq', position: s.location, kind: 'restaurant', ring: '#202125', size: 34 },
+                  customer.location && { id: 'drop', position: customer.location, kind: 'home', ring: '#D70F64', size: 36 },
                 ].filter(Boolean)}
               />
             </div>
@@ -167,11 +173,11 @@ export default function OnlineOrder() {
         <input className="input" placeholder="Delivery / barista notes" value={notes} onChange={(e) => setNotes(e.target.value)} />
       </div>
 
-      <div className="text-sm space-y-1 border-t border-[#002909]/15 pt-3">
+      <div className="text-sm space-y-1 border-t border-[#E5E7EB] pt-3">
         <div className="flex justify-between"><span>Subtotal</span><b>{money(sub, cur)}</b></div>
         <div className="flex justify-between"><span>Tax ({s.taxRate}%)</span><b>{money(tax, cur)}</b></div>
         {fee > 0 && <div className="flex justify-between"><span>Delivery</span><b>{money(fee, cur)}</b></div>}
-        <div className="flex justify-between font-display text-2xl font-semibold pt-1 text-[#002909]"><span>Total</span><span>{money(total, cur)}</span></div>
+        <div className="flex justify-between font-display text-2xl font-extrabold pt-1 text-[#202125]"><span>Total</span><span className="text-[#D70F64]">{money(total, cur)}</span></div>
       </div>
     </>
   );
@@ -180,17 +186,14 @@ export default function OnlineOrder() {
     <div className="min-h-screen w-full overflow-x-hidden flex flex-col pb-24 lg:pb-0">
       <header className="tribal-header px-4 md:px-8 py-3 flex flex-wrap items-center justify-between gap-3">
         <div className="flex items-center gap-3.5">
-          <YdcWordmark height={36} />
-          <span className="text-xs font-semibold uppercase tracking-wider text-[#EDE6D3]/80 pl-3 border-l border-[#EDE6D3]/20">
-            DHA Phase 6 · Takeaway &amp; Delivery
-          </span>
+          <YdcWordmark height={38} />
         </div>
         <div className="flex flex-wrap items-center gap-2">
           {recentOrders[0] && (
             <button
               type="button"
               onClick={() => nav(`/track/${recentOrders[0].id}?t=${recentOrders[0].publicToken}`)}
-              className="btn-sm btn bg-[#C47B4A] text-white hover:bg-[#995912]"
+              className="btn-lav btn-sm"
             >
               Track #{recentOrders[0].code} <ArrowRight size={13} />
             </button>
@@ -198,7 +201,7 @@ export default function OnlineOrder() {
           <button
             type="button"
             onClick={() => setTrackOpen(true)}
-            className="btn-sm btn bg-[#EDE6D3]/15 border border-[#EDE6D3]/30 text-[#EDE6D3] hover:bg-[#EDE6D3]/25"
+            className="btn-ghost btn-sm"
           >
             <Search size={14} /> Track Order
           </button>
@@ -207,41 +210,47 @@ export default function OnlineOrder() {
             onChange={setType}
             options={[
               { value: 'delivery', label: <><Bike size={14} /> Delivery</> },
-              { value: 'takeaway', label: <><ShoppingBag size={14} /> Takeaway</> },
+              { value: 'takeaway', label: <><ShoppingBag size={14} /> Pick-up</> },
             ]}
           />
         </div>
       </header>
 
       <div className="w-full max-w-7xl mx-auto px-4 py-5 md:px-6 flex-1 space-y-6">
-        {/* Tribal Cafe Editorial Banner (matching tribal.cafe/blog/takeaway-coffee-dha-phase-6/) */}
-        <section className="rounded-3xl bg-[#002909] text-[#EDE6D3] p-5 sm:p-7 md:p-8 shadow-soft border border-[#002909] grid md:grid-cols-[1.35fr_1fr] gap-5 items-center overflow-hidden">
-          <div className="space-y-2.5">
-            <span className="chip bg-[#EDE6D3]/15 text-[#E8A97E] border border-[#EDE6D3]/20">
-              Shop 9, Sector C · DHA Phase 6, Lahore
-            </span>
-            <h1 className="font-display text-3xl sm:text-4xl md:text-5xl text-[#EDE6D3] leading-[1.06]">
-              Specialty coffee for everyday people.
-            </h1>
-            <p className="text-sm sm:text-base text-[#EDE6D3]/85 max-w-xl leading-relaxed">
-              Same specialty-grade, in-house roasted espresso whether you collect fresh takeaway in a lidded cup at Sector C or order straight to your door across DHA Phase 6.
-            </p>
-            <div className="flex flex-wrap items-center gap-x-5 gap-y-1.5 pt-1 text-xs text-[#EDE6D3]/80 font-medium">
-              <span className="inline-flex items-center gap-1.5"><Clock size={13} className="text-[#E8A97E]" /> Mon–Wed 10 AM – 2 AM · Thu–Sun 10 AM – 3 AM</span>
-              <span className="inline-flex items-center gap-1.5"><Phone size={13} className="text-[#E8A97E]" /> +92 322 4466644</span>
-            </div>
-          </div>
-          <div className="hidden md:grid grid-cols-2 gap-3">
-            <div className="rounded-2xl bg-[#EDE6D3]/10 border border-[#EDE6D3]/15 p-2 flex items-center justify-center">
-              <img src="/tribal/hero-takeaway.webp" alt="Takeaway Coffee in DHA Phase 6" className="w-full h-36 object-contain rounded-xl" />
-            </div>
-            <div className="rounded-2xl bg-[#EDE6D3]/10 border border-[#EDE6D3]/15 p-2 flex items-center justify-center">
-              <img src="/tribal/hero-drinks.webp" alt="Tribal Signature Lineup" className="w-full h-36 object-contain rounded-xl" />
+        {/* Storefront Header matching Three Coffee Roasters screenshot */}
+        <section className="pb-5 border-b border-[#E5E7EB] space-y-3">
+          <p className="text-xs font-medium text-ink-mute">
+            Lahore <span className="mx-1.5">›</span> DHA Phase 2 <span className="mx-1.5">›</span> <span className="text-[#202125] font-semibold">Three Coffee Roasters</span>
+          </p>
+          <div className="flex items-start sm:items-center gap-4 sm:gap-5">
+            <img
+              src="/three/store-avatar.png"
+              alt="Three Coffee Roasters"
+              className="h-20 w-20 sm:h-24 sm:w-24 rounded-2xl object-cover border border-[#E5E7EB] shadow-soft shrink-0"
+            />
+            <div className="space-y-1.5 min-w-0">
+              <p className="text-xs text-ink-mute font-medium">
+                Pasta · Fast Food · Beverages · Tea &amp; Coffee
+              </p>
+              <h1 className="font-display text-2xl sm:text-3xl md:text-4xl font-extrabold text-[#202125] leading-tight">
+                {s.restaurantName || 'Three Coffee Roasters'}
+              </h1>
+              <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs font-semibold text-[#202125]">
+                <span className="inline-flex items-center gap-1">
+                  <Star size={14} className="fill-amber-400 text-amber-400" /> 4.8/5 <span className="text-ink-mute font-medium">(500+)</span>
+                </span>
+                <span className="inline-flex items-center gap-1 text-ink-soft font-medium">
+                  <Info size={13} className="text-ink-mute" /> {s.address}
+                </span>
+                <span className="inline-flex items-center gap-1 text-ink-soft font-medium">
+                  <Clock size={13} className="text-ink-mute" /> 10:00 AM – 3:00 AM
+                </span>
+              </div>
             </div>
           </div>
         </section>
 
-        {/* TOP SLIDING DEALS BAR */}
+        {/* Available deals slider */}
         {visibleDeals.length > 0 && (
           <div>
             <DealsSlider
@@ -254,69 +263,102 @@ export default function OnlineOrder() {
           </div>
         )}
 
-        <div className="grid lg:grid-cols-[minmax(0,1fr)_360px] gap-5 items-start">
+        <div className="grid lg:grid-cols-[minmax(0,1fr)_360px] gap-6 items-start">
           <div className="space-y-5 min-w-0">
-            <Segmented
-              value={cat}
-              onChange={setCat}
-              options={[
-                { value: 'all', label: 'What We Serve' },
-                ...info.categories.map((c) => ({ value: c.id, label: <><CategoryIcon categoryId={c.id} size={13} /> {c.name}</> })),
-              ]}
-            />
-            <div className="space-y-7">
+            {/* Search + Category Bar matching screenshot */}
+            <div className="flex flex-col sm:flex-row sm:items-center gap-3 pb-2 border-b border-[#E5E7EB]">
+              <div className="relative sm:w-56 shrink-0">
+                <Search size={15} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-ink-mute pointer-events-none" />
+                <input
+                  value={q}
+                  onChange={(e) => setQ(e.target.value)}
+                  placeholder="Search in menu"
+                  className="w-full rounded-full bg-[#F7F7F8] border border-transparent focus:bg-white focus:border-[#202125] pl-9 pr-4 py-2 text-xs sm:text-sm outline-none transition"
+                />
+              </div>
+              <div className="min-w-0 flex-1">
+                <Segmented
+                  value={cat}
+                  onChange={setCat}
+                  options={[
+                    { value: 'all', label: `All (${allAvail.length})` },
+                    ...info.categories.map((c) => {
+                      const cnt = allAvail.filter((m) => m.categoryId === c.id).length;
+                      return { value: c.id, label: `${c.name} (${cnt})` };
+                    }),
+                  ]}
+                />
+              </div>
+            </div>
+
+            <div className="space-y-8">
               {info.categories
                 .filter((c) => cat === 'all' || c.id === cat)
                 .map((c) => {
                   const catItems = menu.filter((m) => m.categoryId === c.id);
                   if (!catItems.length) return null;
-                  const isMerch = c.id === 'c_gift_shop';
                   return (
-                    <section key={c.id} className={isMerch ? 'rounded-2xl bg-[#002909] text-[#EDE6D3] p-5 space-y-3.5 shadow-soft' : 'space-y-3'}>
-                      {isMerch ? (
-                        <div className="flex flex-wrap items-baseline justify-between gap-2">
-                          <h2 className="font-display text-3xl text-[#EDE6D3] font-medium">Tribal Coffee Club · Gift Shop</h2>
-                          <span className="text-xs text-[#E8A97E] font-medium">Apparel, caps, totes &amp; carriers</span>
-                        </div>
-                      ) : (
-                        <h2 className="ydc-heading text-3xl">{c.name}</h2>
-                      )}
-                      <div className="grid sm:grid-cols-2 gap-3">
+                    <section key={c.id} className="space-y-3">
+                      <div>
+                        <h2 className="ydc-heading text-xl sm:text-2xl">{c.name}</h2>
+                        {c.subtitle && (
+                          <p className="text-xs sm:text-sm text-ink-mute mt-1 leading-relaxed">{c.subtitle}</p>
+                        )}
+                      </div>
+                      <div className="grid sm:grid-cols-2 gap-3.5">
                         {catItems.map((m) => {
                           const inCart = cart.find((x) => x.key === `m:${m.id}`);
                           return (
                             <div
                               key={m.id}
-                              className={
-                                isMerch
-                                  ? 'rounded-xl bg-[#EDE6D3]/10 border border-[#EDE6D3]/15 p-3.5 flex items-center gap-3.5 text-[#EDE6D3]'
-                                  : 'card p-4 flex items-center gap-3.5'
-                              }
+                              className="card p-3.5 sm:p-4 flex items-center justify-between gap-3.5 hover:border-[#D70F64]/35 hover:shadow-md transition"
                             >
-                              {m.image ? (
-                                <div className="h-20 w-20 rounded-xl bg-[#F7F3EA] border border-[#002909]/15 shrink-0 p-1 flex items-center justify-center">
-                                  <img src={m.image} alt={m.name} className="h-full w-full object-contain rounded-lg" />
-                                </div>
-                              ) : (
-                                <div className="h-20 w-20 rounded-xl bg-lav-100 text-[#002909] grid place-items-center shrink-0">
-                                  <CategoryIcon categoryId={m.categoryId} size={24} />
-                                </div>
-                              )}
-                              <div className="flex-1 min-w-0">
-                                <p className={`font-semibold leading-tight ${isMerch ? 'text-[#EDE6D3]' : 'text-[#002909]'}`}>{m.name}</p>
-                                <p className={`text-xs mt-0.5 line-clamp-2 ${isMerch ? 'text-[#EDE6D3]/80' : 'text-ink-soft'}`}>{m.description}</p>
-                                <div className="flex justify-between items-center mt-2">
-                                  <span className={`font-sans font-bold ${isMerch ? 'text-[#E8A97E]' : 'text-[#995912]'}`}>{money(m.price, cur)}</span>
-                                  {inCart ? (
-                                    <div className={`flex items-center gap-2 rounded-lg px-2 py-1 ${isMerch ? 'bg-[#EDE6D3] text-[#002909]' : 'bg-[#002909] text-[#EDE6D3]'}`}>
-                                      <button type="button" onClick={() => mod(inCart.key, -1)}><Minus size={14} /></button>
-                                      <span className="text-xs font-bold w-4 text-center">{inCart.qty}</span>
-                                      <button type="button" onClick={() => mod(inCart.key, 1)}><Plus size={14} /></button>
-                                    </div>
-                                  ) : (
-                                    <button type="button" className={isMerch ? 'btn-sm btn bg-[#EDE6D3] text-[#002909] hover:bg-white' : 'btn-lav btn-sm'} onClick={() => add(m)}>+ Add</button>
+                              <div className="flex-1 min-w-0 self-start">
+                                <p className="font-bold text-sm sm:text-[15px] leading-snug text-[#202125]">{m.name}</p>
+                                <div className="flex items-baseline gap-1.5 mt-1">
+                                  <span className="font-sans text-xs sm:text-sm font-semibold text-[#D70F64]">
+                                    {money(m.price, cur)}
+                                  </span>
+                                  {m.originalPrice > m.price && (
+                                    <span className="text-[11px] text-ink-mute line-through">
+                                      {money(m.originalPrice, cur)}
+                                    </span>
                                   )}
                                 </div>
+                                {m.description && (
+                                  <p className="text-xs text-ink-mute mt-1.5 line-clamp-2 leading-relaxed">{m.description}</p>
+                                )}
+                              </div>
+
+                              <div className="relative h-24 w-24 shrink-0">
+                                {m.image ? (
+                                  <img
+                                    src={m.image}
+                                    alt={m.name}
+                                    className="h-24 w-24 rounded-xl object-cover bg-[#F7F7F8] border border-[#E5E7EB]"
+                                  />
+                                ) : (
+                                  <div className="h-24 w-24 rounded-xl bg-[#F7F7F8] border border-[#E5E7EB] text-ink-mute grid place-items-center">
+                                    <CategoryIcon categoryId={m.categoryId} size={26} />
+                                  </div>
+                                )}
+
+                                {inCart ? (
+                                  <div className="absolute bottom-1.5 right-1.5 flex items-center gap-1.5 rounded-full bg-[#D70F64] text-white px-2 py-1 shadow-md">
+                                    <button type="button" onClick={() => mod(inCart.key, -1)} aria-label="Decrease"><Minus size={13} /></button>
+                                    <span className="text-xs font-bold min-w-[14px] text-center">{inCart.qty}</span>
+                                    <button type="button" onClick={() => mod(inCart.key, 1)} aria-label="Increase"><Plus size={13} /></button>
+                                  </div>
+                                ) : (
+                                  <button
+                                    type="button"
+                                    onClick={() => add(m)}
+                                    aria-label={`Add ${m.name}`}
+                                    className="absolute bottom-1.5 right-1.5 h-8 w-8 rounded-full bg-white border border-gray-200 text-[#202125] hover:bg-[#D70F64] hover:text-white hover:border-[#D70F64] shadow-md grid place-items-center transition"
+                                  >
+                                    <Plus size={16} />
+                                  </button>
+                                )}
                               </div>
                             </div>
                           );
@@ -325,12 +367,11 @@ export default function OnlineOrder() {
                     </section>
                   );
                 })}
-              <p className="text-xs italic text-ink-mute text-right">*All prices are in PKR and exclusive of applicable taxes.</p>
             </div>
           </div>
 
           <div className="hidden lg:block card p-4 md:p-5 h-fit lg:sticky lg:top-20 space-y-4 min-w-0">
-            <h3 className="font-display text-xl font-semibold flex items-center gap-2 text-[#002909]"><ShoppingBag size={18} className="text-[#995912]" /> Your Bag</h3>
+            <h3 className="font-display text-xl font-extrabold flex items-center gap-2 text-[#202125]"><ShoppingBag size={18} className="text-[#D70F64]" /> Your Bag</h3>
             {renderBagDetails()}
             <button type="button" className="btn-primary w-full !py-3.5" disabled={busy} onClick={submit}>
               {busy ? 'Placing order...' : `Place Order · ${money(total, cur)}`}
@@ -338,21 +379,21 @@ export default function OnlineOrder() {
           </div>
         </div>
 
-        {/* Official Tribal Cafe DHA Phase 6 Contact & Visit Footer */}
-        <footer className="rounded-3xl bg-[#EDE6D3]/85 border border-[#002909]/15 p-5 sm:p-6 mt-6 grid sm:grid-cols-3 gap-4 text-xs text-ink-soft">
+        {/* Three Coffee Roasters Contact & Store Info Footer */}
+        <footer className="rounded-2xl bg-[#F7F7F8] border border-[#E5E7EB] p-5 sm:p-6 mt-6 grid sm:grid-cols-3 gap-4 text-xs text-ink-soft">
           <div className="space-y-1.5">
-            <YdcWordmark height={28} light />
-            <p className="font-medium text-[#002909] pt-1">Specialty coffee for everyday people. Where your street gathers — DHA Phase 6, Lahore.</p>
+            <YdcWordmark height={32} />
+            <p className="text-ink-mute pt-1">Specialty filter coffee, espresso classics, matcha, chillers, gourmet sandwiches, pizzas &amp; pastas in DHA Phase 2.</p>
           </div>
           <div className="space-y-1">
-            <p className="font-bold uppercase tracking-wider text-[#002909]">Visit Us</p>
-            <p className="inline-flex items-start gap-1.5"><MapPin size={13} className="text-[#995912] shrink-0 mt-0.5" /> Street 9, Shop 9, Sector C, DHA Phase 6, Lahore, 54000, Pakistan</p>
-            <p className="inline-flex items-center gap-1.5"><Clock size={13} className="text-[#995912] shrink-0" /> Mon–Wed: 10:00 AM – 2:00 AM · Thu–Sun: 10:00 AM – 3:00 AM</p>
+            <p className="font-bold uppercase tracking-wider text-[#202125]">Location &amp; Hours</p>
+            <p className="inline-flex items-start gap-1.5"><MapPin size={13} className="text-[#D70F64] shrink-0 mt-0.5" /> 77-T Block (Near DHA Junior High School), Sector T, DHA Phase 2, Lahore</p>
+            <p className="inline-flex items-center gap-1.5"><Clock size={13} className="text-[#D70F64] shrink-0" /> Monday – Sunday: 10:00 AM – 3:00 AM</p>
           </div>
           <div className="space-y-1">
-            <p className="font-bold uppercase tracking-wider text-[#002909]">Contact</p>
-            <p className="inline-flex items-center gap-1.5"><Phone size={13} className="text-[#995912] shrink-0" /> <a href="tel:+923224466644" className="hover:underline">+92 322 4466644</a></p>
-            <p className="inline-flex items-center gap-1.5 block"><Mail size={13} className="text-[#995912] shrink-0" /> <a href="mailto:operations@tribal.cafe" className="hover:underline">operations@tribal.cafe</a></p>
+            <p className="font-bold uppercase tracking-wider text-[#202125]">Contact</p>
+            <p className="inline-flex items-center gap-1.5"><Phone size={13} className="text-[#D70F64] shrink-0" /> <a href="tel:+923311110618" className="hover:underline">+92 331 1110618</a> · <a href="tel:+923027972789" className="hover:underline">+92 302 7972789</a></p>
+            <p className="text-ink-mute">Instagram: @threecoffeeroasters.lhr</p>
           </div>
         </footer>
       </div>
@@ -375,7 +416,7 @@ export default function OnlineOrder() {
       <Modal
         open={cartOpen}
         onClose={() => setCartOpen(false)}
-        title={`Your Bag · ${type === 'delivery' ? 'Delivery' : 'Takeaway'}`}
+        title={`Your Bag · ${type === 'delivery' ? 'Delivery' : 'Pick-up'}`}
         footer={
           <button type="button" className="btn-primary w-full !py-3.5" disabled={busy || !cart.length} onClick={submit}>
             {busy ? 'Placing order...' : `Place Order · ${money(total, cur)}`}
@@ -388,7 +429,7 @@ export default function OnlineOrder() {
             onChange={setType}
             options={[
               { value: 'delivery', label: <><Bike size={14} /> Delivery</> },
-              { value: 'takeaway', label: <><ShoppingBag size={14} /> Takeaway</> },
+              { value: 'takeaway', label: <><ShoppingBag size={14} /> Pick-up</> },
             ]}
           />
           {renderBagDetails({ inModal: true })}

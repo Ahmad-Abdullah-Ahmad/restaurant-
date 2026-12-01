@@ -1,5 +1,5 @@
 import { useRef } from 'react';
-import { Clock, Lock, Minus, Plus, Tag, Sparkles } from 'lucide-react';
+import { Clock, Lock, Minus, Plus, Tag, Percent } from 'lucide-react';
 import { money, countdownText } from '../lib/utils';
 
 export default function DealsSlider({ deals = [], cur = 'Rs', cart = [], onAddDeal, onModCart, compact = false }) {
@@ -54,15 +54,12 @@ export default function DealsSlider({ deals = [], cur = 'Rs', cart = [], onAddDe
   };
 
   return (
-    <section className="space-y-2.5">
-      {/* Header without leading icon or navigation buttons */}
+    <section className="space-y-3">
+      {/* Header matching 'Available deals' in screenshot (no leading icon, no arrow buttons) */}
       <div className="flex items-center gap-2.5">
-        <h2 className={`ydc-heading leading-none ${compact ? 'text-xl' : 'text-2xl'}`}>
-          Featured Deals
+        <h2 className={`ydc-heading leading-none ${compact ? 'text-lg' : 'text-xl'}`}>
+          Available deals
         </h2>
-        <span className="chip !py-0.5 bg-[#EDE6D3] text-[#572907]">
-          {count} {count === 1 ? 'deal' : 'deals'}
-        </span>
       </div>
 
       {/* Native smooth scroll + touch swipe + mouse drag sliding track */}
@@ -77,12 +74,13 @@ export default function DealsSlider({ deals = [], cur = 'Rs', cart = [], onAddDe
           count > 1 ? 'cursor-grab active:cursor-grabbing' : ''
         }`}
       >
-        {deals.map((d) => {
+        {deals.map((d, idx) => {
           const isLive = d.st.status === 'live';
           const inCart = cart.find((x) => x.key === `d:${d.id}`);
           const savings = d.originalPrice > d.dealPrice
             ? Math.round(((d.originalPrice - d.dealPrice) / d.originalPrice) * 100)
             : 0;
+          const isDarkCard = idx === 0;
 
           return (
             <div
@@ -90,113 +88,97 @@ export default function DealsSlider({ deals = [], cur = 'Rs', cart = [], onAddDe
               className={`shrink-0 snap-start ${
                 count > 1
                   ? compact
-                    ? 'w-[88%] sm:w-[82%]'
-                    : 'w-[88%] sm:w-[80%] lg:w-[72%]'
+                    ? 'w-[86%] sm:w-[78%]'
+                    : 'w-[85%] sm:w-[48%] lg:w-[38%]'
                   : 'w-full'
               }`}
             >
               <div
-                className={`card h-full ${compact ? 'p-4' : 'p-5 md:p-6'} border ${
-                  isLive
-                    ? 'border-[#002909]/20 bg-gradient-to-br from-[#FFFCF7] via-[#F7F3EA] to-[#EDE6D3]/65'
-                    : 'border-[#C47B4A]/30 bg-gradient-to-br from-[#FFFCF7] via-[#FBF8F1] to-[#F6E8DA]/60'
+                className={`rounded-2xl h-full ${compact ? 'p-4' : 'p-4 md:p-5'} border transition ${
+                  isDarkCard
+                    ? 'bg-[#2E3333] border-[#2E3333] text-white'
+                    : idx % 2 === 1
+                    ? 'bg-[#F7F7F8] border-[#E5E7EB] text-[#202125]'
+                    : 'bg-[#FDF2F7] border-[#F8C6DD] text-[#202125]'
                 }`}
               >
-                <div className={`flex ${compact ? 'items-start gap-3.5' : 'flex-col sm:flex-row sm:items-center gap-4 md:gap-5'}`}>
+                <div className="flex items-start gap-3.5 h-full">
                   {d.image ? (
-                    <div className={`${compact ? 'h-20 w-20' : 'h-24 w-24 md:h-28 md:w-28'} rounded-2xl bg-[#F7F3EA] border border-[#002909]/15 p-1 flex items-center justify-center shrink-0 shadow-soft`}>
-                      <img
-                        src={d.image}
-                        alt={d.title}
-                        draggable={false}
-                        className="h-full w-full object-contain rounded-xl"
-                      />
-                    </div>
+                    <img
+                      src={d.image}
+                      alt={d.title}
+                      draggable={false}
+                      className="h-16 w-16 rounded-xl object-cover shrink-0 border border-black/10"
+                    />
                   ) : (
-                    <div
-                      className={`${compact ? 'h-16 w-16' : 'h-20 w-20 md:h-24 md:w-24'} rounded-2xl grid place-items-center shrink-0 shadow-sm ${
-                        isLive
-                          ? 'bg-lav-100 text-[#002909]'
-                          : 'bg-peach-100 text-[#995912]'
-                      }`}
-                    >
-                      <Tag size={compact ? 26 : 34} />
+                    <div className={`h-14 w-14 rounded-xl grid place-items-center shrink-0 ${isDarkCard ? 'bg-white/10 text-white' : 'bg-white text-[#D70F64]'}`}>
+                      <Tag size={22} />
                     </div>
                   )}
 
-                  <div className="flex-1 min-w-0">
-                    <div className="flex flex-wrap items-center gap-1.5 mb-1.5">
+                  <div className="flex-1 min-w-0 flex flex-col h-full">
+                    <div className="flex flex-wrap items-center gap-1.5 mb-1">
                       {d.badge && (
-                        <span className="chip !py-0.5 bg-[#EDE6D3] text-[#572907]">
-                          <Sparkles size={11} /> {d.badge}
+                        <span className={`chip !py-0.5 !px-2 !rounded-md ${
+                          isDarkCard ? 'bg-[#D70F64] text-white' : 'bg-[#5C1D78] text-white'
+                        }`}>
+                          <Percent size={10} /> {d.badge}
                         </span>
                       )}
                       {savings > 0 && (
-                        <span className="chip !py-0.5 bg-mint-200 text-emerald-900">
-                          Save {savings}%
+                        <span className={`chip !py-0.5 ${isDarkCard ? 'bg-white/15 text-white' : 'bg-white text-[#D70F64]'}`}>
+                          {savings}% off
                         </span>
                       )}
                       {!isLive && (
-                        <span className="chip !py-0.5 bg-peach-100 text-[#995912] font-mono">
-                          <Clock size={11} /> Starts in {countdownText(d.st.ms)}
-                        </span>
-                      )}
-                      {isLive && d.st.ms > 0 && (
-                        <span className="chip !py-0.5 bg-peach-100 text-[#995912] font-mono">
-                          <Clock size={11} /> Ends in {countdownText(d.st.ms)}
-                        </span>
-                      )}
-                      {isLive && !d.st.ms && (
-                        <span className="chip !py-0.5 bg-mint-100 text-emerald-800">
-                          Live Now
+                        <span className="chip !py-0.5 bg-amber-100 text-amber-900 font-mono">
+                          <Clock size={10} /> {countdownText(d.st.ms)}
                         </span>
                       )}
                     </div>
 
-                    <h3 className={`font-display font-semibold leading-tight text-[#002909] ${compact ? 'text-lg' : 'text-xl md:text-2xl'}`}>
+                    <h3 className={`font-display font-bold leading-snug text-base ${isDarkCard ? 'text-white' : 'text-[#202125]'}`}>
                       {d.title}
                     </h3>
                     {d.description && (
-                      <p className="text-xs sm:text-sm text-ink-soft mt-0.5 line-clamp-2">{d.description}</p>
+                      <p className={`text-xs mt-0.5 line-clamp-2 ${isDarkCard ? 'text-gray-300' : 'text-ink-mute'}`}>{d.description}</p>
                     )}
-                    <div className="flex flex-wrap items-center gap-2 mt-2">
-                      {(d.items || []).map((i, idx2) => (
-                        <span key={`${i.menuId}-${idx2}`} className="inline-flex items-center gap-1.5 bg-[#FFFCF7] border border-[#002909]/15 rounded-lg px-2 py-1 text-xs font-semibold text-[#002909]">
-                          {i.image && <img src={i.image} alt={i.name} draggable={false} className="h-5 w-5 rounded object-contain bg-[#F7F3EA]" />}
-                          {i.qty}x {i.name}
-                        </span>
-                      ))}
-                    </div>
 
-                    <div className="flex flex-wrap items-center justify-between gap-2 mt-3 pt-2.5 border-t border-[#002909]/10">
-                      <div className="flex items-baseline gap-2">
-                        <span className={`font-display font-semibold text-[#995912] ${compact ? 'text-xl' : 'text-2xl'}`}>
+                    <div className="flex items-center justify-between gap-2 mt-auto pt-3">
+                      <div className="flex items-baseline gap-1.5">
+                        <span className={`font-display font-extrabold text-base ${isDarkCard ? 'text-white' : 'text-[#D70F64]'}`}>
                           {money(d.dealPrice, cur)}
                         </span>
                         {d.originalPrice > d.dealPrice && (
-                          <span className="text-xs sm:text-sm font-bold text-ink-mute line-through">
+                          <span className={`text-xs line-through ${isDarkCard ? 'text-gray-400' : 'text-ink-mute'}`}>
                             {money(d.originalPrice, cur)}
                           </span>
                         )}
                       </div>
 
                       {!isLive ? (
-                        <span className="btn-ghost btn-sm !opacity-80 cursor-not-allowed">
-                          <Lock size={13} /> Coming Soon
+                        <span className="chip bg-gray-200 text-gray-600 cursor-not-allowed">
+                          <Lock size={11} /> Soon
                         </span>
                       ) : inCart && onModCart ? (
-                        <div className="flex items-center gap-2 bg-[#002909] text-[#EDE6D3] rounded-xl px-2.5 py-1.5">
+                        <div className="flex items-center gap-2 bg-[#D70F64] text-white rounded-full px-2.5 py-1">
                           <button type="button" onClick={() => onModCart(inCart.key, -1)} aria-label="Decrease quantity">
-                            <Minus size={14} />
+                            <Minus size={13} />
                           </button>
                           <span className="text-xs font-extrabold w-4 text-center">{inCart.qty}</span>
                           <button type="button" onClick={() => onModCart(inCart.key, 1)} aria-label="Increase quantity">
-                            <Plus size={14} />
+                            <Plus size={13} />
                           </button>
                         </div>
                       ) : (
-                        <button type="button" onClick={() => onAddDeal(d)} className="btn-primary btn-sm">
-                          <Plus size={14} /> Add Deal
+                        <button
+                          type="button"
+                          onClick={() => onAddDeal(d)}
+                          className={`btn-sm btn !rounded-full ${
+                            isDarkCard ? 'bg-white text-[#202125] hover:bg-gray-100' : 'bg-[#D70F64] text-white hover:bg-[#B80C55]'
+                          }`}
+                        >
+                          <Plus size={13} /> Add Deal
                         </button>
                       )}
                     </div>

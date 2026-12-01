@@ -6,19 +6,19 @@ const hash = (p) => bcrypt.hashSync(p, 8);
 const iso = (minsAgo = 0) => new Date(Date.now() - minsAgo * 60000).toISOString();
 
 export function buildSeed() {
-  // Street 9, Shop 9, Sector C, DHA Phase 6, Lahore, 54000, Pakistan
-  const HQ = { lat: 31.4625, lng: 74.4458 };
+  // 77-T Block (Near DHA Junior High School), Sector T, DHA Phase 2, Lahore
+  const HQ = { lat: 31.4697, lng: 74.4111 };
 
   const users = [
-    { id: 'u_admin', name: 'Ayesha Admin', username: 'admin', passwordHash: hash('admin123'), role: 'admin', active: true, phone: '+92 322 4466644', avatar: 'A' },
-    { id: 'u_manager', name: 'Bilal Manager', username: 'manager', passwordHash: hash('manager123'), role: 'manager', active: true, phone: '0300-0000002', avatar: 'B' },
+    { id: 'u_admin', name: 'Ayesha Admin', username: 'admin', passwordHash: hash('admin123'), role: 'admin', active: true, phone: '+92 331 1110618', avatar: 'A' },
+    { id: 'u_manager', name: 'Bilal Manager', username: 'manager', passwordHash: hash('manager123'), role: 'manager', active: true, phone: '+92 302 7972789', avatar: 'B' },
     { id: 'u_waiter', name: 'Sara Barista', username: 'waiter', passwordHash: hash('waiter123'), role: 'waiter', active: true, phone: '0300-0000003', avatar: 'S' },
     { id: 'u_kitchen', name: 'Chef Hamza', username: 'kitchen', passwordHash: hash('kitchen123'), role: 'kitchen', active: true, phone: '0300-0000004', avatar: 'H' },
     { id: 'u_rider1', name: 'Ali Rider', username: 'rider', passwordHash: hash('rider123'), role: 'rider', active: true, phone: '0300-0000005', avatar: 'R', riderCode: 'RDR-101', vehicle: 'Honda CD70 · LEB-1234', riderStatus: 'available', location: { lat: HQ.lat + 0.004, lng: HQ.lng - 0.003, updatedAt: iso(1) } },
     { id: 'u_rider2', name: 'Usman Rider', username: 'rider2', passwordHash: hash('rider123'), role: 'rider', active: true, phone: '0300-0000006', avatar: 'U', riderCode: 'RDR-102', vehicle: 'Yamaha YBR · LEC-5678', riderStatus: 'offline', location: { lat: HQ.lat - 0.006, lng: HQ.lng + 0.005, updatedAt: iso(30) } },
   ];
 
-  const zones = ['Coffee Bar', 'Coffee Bar', 'Coffee Bar', 'Indoor Nook', 'Indoor Nook', 'Indoor Nook', 'Outdoor Patio', 'Outdoor Patio', 'Roastery Corner', 'Community Table'];
+  const zones = ['Espresso Bar', 'Espresso Bar', 'Espresso Bar', 'Main Lounge', 'Main Lounge', 'Main Lounge', 'Outdoor Deck', 'Outdoor Deck', 'Roastery Nook', 'Community Table'];
   const tables = zones.map((zone, i) => ({
     id: `t${i + 1}`,
     number: i + 1,
@@ -31,156 +31,206 @@ export function buildSeed() {
     sessionStartedAt: null,
   }));
 
-  // Official Tribal Cafe Menu Categories (tribal.cafe/menu/)
+  // Exact 14 Categories from Three Coffee Roasters (Foodpanda tqp7)
   const categories = [
-    { id: 'c_basics', name: 'The Basics', emoji: '' },
-    { id: 'c_v60', name: 'V60 · Pour Over', emoji: '' },
-    { id: 'c_signatures', name: 'Signatures', emoji: '' },
-    { id: 'c_rituals', name: 'The Rituals', emoji: '' },
-    { id: 'c_winter', name: 'Winter Specials', emoji: '' },
-    { id: 'c_matcha', name: 'Matcha Fusions', emoji: '' },
-    { id: 'c_non_coffee', name: 'Non-Coffee', emoji: '' },
-    { id: 'c_deli', name: 'Deli', emoji: '' },
-    { id: 'c_desserts', name: 'Desserts', emoji: '' },
-    { id: 'c_gift_shop', name: 'Gift Shop', emoji: '' },
+    { id: 'c_cheese_escape', name: 'Cheese Escape', emoji: '' },
+    { id: 'c_filter_coffee', name: 'Filter Coffee', emoji: '' },
+    { id: 'c_smoothie_rush', name: 'Smoothie Rush', emoji: '' },
+    { id: 'c_chillers', name: 'Chillers', emoji: '' },
+    { id: 'c_frappes', name: 'Frappes', emoji: '' },
+    { id: 'c_black', name: 'Black', emoji: '' },
+    { id: 'c_iced_coffee', name: 'Iced Coffee', emoji: '' },
+    { id: 'c_hot_coffee', name: 'Hot Coffee', emoji: '' },
+    { id: 'c_mojito', name: 'Mojito', emoji: '' },
+    {
+      id: 'c_matcha',
+      name: 'Matcha',
+      emoji: '',
+      subtitle: 'Sip the glow! Our creamy, rich matcha is packed with antioxidants and a smooth earthy sweetness that keeps you energized and refreshed all day.',
+    },
+    { id: 'c_sandwiches', name: 'Sandwiches', emoji: '' },
+    { id: 'c_wraps', name: 'Wraps', emoji: '' },
+    { id: 'c_pizzas', name: 'Pizzas', emoji: '' },
+    { id: 'c_pastas', name: 'Pastas', emoji: '' },
   ];
 
   const inventory = [
-    { id: 'i_beans', name: 'In-House Roasted Specialty Espresso Beans', unit: 'kg', stock: 22, minStock: 5, costPerUnit: 4600, supplierId: 's_roaster' },
-    { id: 'i_single', name: 'Costa Rican Single Origin Beans', unit: 'kg', stock: 10, minStock: 3, costPerUnit: 6200, supplierId: 's_roaster' },
-    { id: 'i_milk', name: 'Fresh Whole Milk', unit: 'L', stock: 48, minStock: 12, costPerUnit: 230, supplierId: 's_dairy' },
-    { id: 'i_coconut', name: 'Coconut Milk & Coconut Water', unit: 'L', stock: 16, minStock: 4, costPerUnit: 540, supplierId: 's_dairy' },
-    { id: 'i_matcha', name: 'Ceremonial Grade Matcha', unit: 'kg', stock: 3.5, minStock: 1, costPerUnit: 9800, supplierId: 's_roaster' },
-    { id: 'i_choc', name: 'Artisanal Dark & Milk Chocolate', unit: 'kg', stock: 10, minStock: 2, costPerUnit: 2900, supplierId: 's_bakery' },
-    { id: 'i_syrup', name: 'House Syrups, Saffron & Pistachio Paste', unit: 'L', stock: 16, minStock: 4, costPerUnit: 2100, supplierId: 's_roaster' },
-    { id: 'i_bread', name: 'Sourdough & Seeded House Bagels', unit: 'pcs', stock: 42, minStock: 12, costPerUnit: 190, supplierId: 's_bakery' },
-    { id: 'i_cheese', name: 'Artisan Melting Cheese Blend', unit: 'kg', stock: 12, minStock: 3, costPerUnit: 1650, supplierId: 's_kitchen' },
-    { id: 'i_tea', name: 'Assam Karak Tea & Herbal Infusions', unit: 'kg', stock: 8, minStock: 2, costPerUnit: 1800, supplierId: 's_kitchen' },
+    { id: 'i_beans', name: 'Specialty Espresso Roast Beans', unit: 'kg', stock: 24, minStock: 5, costPerUnit: 4500, supplierId: 's_roaster' },
+    { id: 'i_v60', name: 'Ethiopia Guji & Single Origin Filter Beans', unit: 'kg', stock: 9, minStock: 3, costPerUnit: 6200, supplierId: 's_roaster' },
+    { id: 'i_milk', name: 'Fresh Whole Milk & Cream', unit: 'L', stock: 50, minStock: 12, costPerUnit: 230, supplierId: 's_dairy' },
+    { id: 'i_cream_cheese', name: 'Whipped Cream Cheese & Mascarpone', unit: 'kg', stock: 12, minStock: 3, costPerUnit: 1950, supplierId: 's_dairy' },
+    { id: 'i_matcha', name: 'Premium Japanese Matcha Powder', unit: 'kg', stock: 4, minStock: 1, costPerUnit: 9600, supplierId: 's_roaster' },
+    { id: 'i_syrup', name: 'Fruit Purees, Lotus, Pistachio & Syrups', unit: 'L', stock: 22, minStock: 5, costPerUnit: 1900, supplierId: 's_roaster' },
+    { id: 'i_choc', name: 'Belgian Chocolate & Cocoa', unit: 'kg', stock: 10, minStock: 2, costPerUnit: 2800, supplierId: 's_bakery' },
+    { id: 'i_bread', name: 'Panini Bread, Tortilla Wraps & Pizza Dough', unit: 'pcs', stock: 55, minStock: 15, costPerUnit: 160, supplierId: 's_bakery' },
+    { id: 'i_chicken', name: 'Chicken Fillet & Pepperoni', unit: 'kg', stock: 18, minStock: 5, costPerUnit: 860, supplierId: 's_kitchen' },
+    { id: 'i_pasta', name: 'Italian Penne, Fettuccine & Mozzarella', unit: 'kg', stock: 16, minStock: 4, costPerUnit: 980, supplierId: 's_kitchen' },
   ];
 
   const suppliers = [
-    { id: 's_roaster', name: 'Tribal In-House Roastery', phone: '+92 322 4466644', email: 'operations@tribal.cafe', category: 'Roastery & Matcha' },
-    { id: 's_dairy', name: 'Fresh Valley Dairy', phone: '042-555-666', email: 'hello@freshvalley.pk', category: 'Dairy' },
-    { id: 's_bakery', name: 'Tribal Artisanal Bakehouse', phone: '+92 322 4466644', email: 'operations@tribal.cafe', category: 'Bakery & Desserts' },
-    { id: 's_kitchen', name: 'Prime Deli Provisions', phone: '042-333-444', email: 'supply@primeprovisions.pk', category: 'Deli & Tea' },
+    { id: 's_roaster', name: 'Three Coffee Roastery Supply', phone: '+92 331 1110618', email: 'roastery@threecoffee.pk', category: 'Coffee & Matcha' },
+    { id: 's_dairy', name: 'Fresh Valley Dairy', phone: '042-555-666', email: 'hello@freshvalley.pk', category: 'Dairy & Cheese' },
+    { id: 's_bakery', name: 'Artisan Dough & Bakehouse', phone: '042-111-222', email: 'orders@artisandough.pk', category: 'Bakery' },
+    { id: 's_kitchen', name: 'Prime Italian Kitchen Provisions', phone: '042-333-444', email: 'supply@primeprovisions.pk', category: 'Kitchen' },
   ];
 
-  const m = (id, name, categoryId, price, prepTime, image, description, recipe = [], tags = []) => ({
-    id, name, categoryId, price, emoji: '', prepTime, image, description, recipe, tags, available: true,
+  const m = (id, name, categoryId, price, originalPrice, prepTime, slug, description, recipe = [], tags = []) => ({
+    id,
+    name,
+    categoryId,
+    price,
+    originalPrice,
+    emoji: '',
+    prepTime,
+    image: `/three/items/${slug}.jpg`,
+    description,
+    recipe,
+    tags,
+    available: true,
   });
 
-  // Official Tribal Cafe Complete Menu (All 58 Items, Exact PKR Prices, Official Descriptions & Photos from tribal.cafe)
+  // Complete 81-Item Menu from Three Coffee Roasters Screenshots
   const menu = [
-    // ── THE BASICS (Classic Espresso Drinks) ──
-    m('m_espresso', 'Espresso', 'c_basics', 450, 3, '/tribal/items/espresso.webp', '36 grams. No compromise. The whole cup in two sips.', [{ inventoryId: 'i_beans', qty: 0.02 }]),
-    m('m_americano', 'Americano', 'c_basics', 550, 3, '/tribal/items/americano.webp', 'Espresso and water. Steam rising. Nothing else needed.', [{ inventoryId: 'i_beans', qty: 0.02 }]),
-    m('m_cortado', 'Cortado', 'c_basics', 650, 4, '/tribal/items/cortado.webp', 'Equal parts espresso. Equal parts milk. Nothing tipped either way.', [{ inventoryId: 'i_beans', qty: 0.02 }, { inventoryId: 'i_milk', qty: 0.12 }]),
-    m('m_flat_white', 'Flat White', 'c_basics', 750, 4, '/tribal/items/flat-white.webp', "Stronger than a latte. Smaller than you'd expect. Exactly right.", [{ inventoryId: 'i_beans', qty: 0.02 }, { inventoryId: 'i_milk', qty: 0.18 }]),
-    m('m_cappuccino', 'Cappuccino', 'c_basics', 750, 4, '/tribal/items/cappuccino.webp', 'Bold underneath. Cloud on top. The classic for a reason.', [{ inventoryId: 'i_beans', qty: 0.02 }, { inventoryId: 'i_milk', qty: 0.18 }], ['bestseller']),
-    m('m_latte', 'Latte', 'c_basics', 750, 4, '/tribal/items/latte.webp', "The one everyone comes back to. There's a reason for that.", [{ inventoryId: 'i_beans', qty: 0.02 }, { inventoryId: 'i_milk', qty: 0.22 }], ['bestseller']),
+    // ── 1. CHEESE ESCAPE (6) ──
+    m('m_strawberry_cheese_shake', 'Strawberry Cheese Shake', 'c_cheese_escape', 952, 1120, 5, 'strawberry-cheese-shake', 'Creamy cheese topped with sweet strawberry sauce, creating a delightful blend.', [{ inventoryId: 'i_cream_cheese', qty: 0.05 }, { inventoryId: 'i_milk', qty: 0.2 }], ['bestseller']),
+    m('m_mango_cheese_shake', 'Mango Cheese Shake', 'c_cheese_escape', 952, 1120, 5, 'mango-cheese-shake', 'Sweet mango layered with creamy cheese, chilled and served fresh.', [{ inventoryId: 'i_cream_cheese', qty: 0.05 }, { inventoryId: 'i_milk', qty: 0.2 }]),
+    m('m_lotus_cheese_shake', 'Lotus Cheese Shake', 'c_cheese_escape', 952, 1120, 5, 'lotus-cheese-shake', 'Crispy Lotus Biscoff swirled with creamy cheese, offering a delightful blend of flavors.', [{ inventoryId: 'i_cream_cheese', qty: 0.05 }, { inventoryId: 'i_syrup', qty: 0.03 }], ['bestseller']),
+    m('m_berry_cheese_shake', 'Berry Cheese Shake', 'c_cheese_escape', 952, 1120, 5, 'berry-cheese-shake', 'A creamy fruity dessert shake with a light, airy texture and vibrant berry flavors.', [{ inventoryId: 'i_cream_cheese', qty: 0.05 }, { inventoryId: 'i_milk', qty: 0.2 }]),
+    m('m_chocolate_whip_storm', 'Chocolate Whip Storm', 'c_cheese_escape', 952, 1120, 5, 'chocolate-whip-storm', 'A rich chocolate dessert shake with a creamy, airy texture and delightful cocoa flavor.', [{ inventoryId: 'i_choc', qty: 0.04 }, { inventoryId: 'i_milk', qty: 0.2 }]),
+    m('m_hazel_cookies_rush', 'Hazel Cookies Rush', 'c_cheese_escape', 969, 1140, 5, 'hazel-cookies-rush', 'Crunchy hazelnut cookies with a rich, creamy cheese filling, perfect for a delightful treat.', [{ inventoryId: 'i_cream_cheese', qty: 0.05 }, { inventoryId: 'i_syrup', qty: 0.03 }]),
 
-    // ── V60 · POUR OVER ──
-    m('m_costa_rican_v60', 'Costa Rican Single Origin', 'c_v60', 1100, 6, '/tribal/items/costa-rican-single-origin.webp', 'Single origin. Single focus. Every variable dialled in.', [{ inventoryId: 'i_single', qty: 0.022 }], ['single origin']),
+    // ── 2. FILTER COFFEE (3) ──
+    m('m_watermelon_v60', 'Watermelon V60 Hot', 'c_filter_coffee', 893, 1050, 6, 'watermelon-v60-hot', 'Juicy, light, and refreshing hand-brewed V60 infused with natural watermelon notes.', [{ inventoryId: 'i_v60', qty: 0.02 }]),
+    m('m_coconut_v60', 'Coconut V60', 'c_filter_coffee', 978, 1150, 6, 'coconut-v60', 'Smooth pour-over coffee brewed with a V60 dripper and infused with creamy coconut notes.', [{ inventoryId: 'i_v60', qty: 0.02 }]),
+    m('m_ethiopia_guji', 'Ethiopia Guji Hambela', 'c_filter_coffee', 1097, 1290, 6, 'ethiopia-guji-hambela', "A vibrant, fruity single-origin filter coffee from Ethiopia's Guji Hambela region.", [{ inventoryId: 'i_v60', qty: 0.022 }], ['single origin']),
 
-    // ── SIGNATURES ──
-    m('m_pistachio_saffron_latte', 'Pistachio Saffron Latte', 'c_signatures', 800, 5, '/tribal/items/pistachio-saffron-latte.webp', 'Crushed pistachios. Saffron threads. A latte that means it.', [{ inventoryId: 'i_beans', qty: 0.02 }, { inventoryId: 'i_milk', qty: 0.22 }, { inventoryId: 'i_syrup', qty: 0.03 }], ['bestseller']),
-    m('m_shaken_espresso', 'The Shaken Espresso', 'c_signatures', 900, 4, '/tribal/items/the-shaken-espresso.webp', 'Double espresso, shaken hard. Milk poured slow. Let it drip.', [{ inventoryId: 'i_beans', qty: 0.025 }, { inventoryId: 'i_milk', qty: 0.18 }], ['bestseller']),
-    m('m_tribal_special', 'The Tribal Special', 'c_signatures', 800, 5, '/tribal/items/the-tribal-special.webp', 'Pistachio, saffron & cinnamon with steamed milk and a double shot. Our secret, served hot.', [{ inventoryId: 'i_beans', qty: 0.025 }, { inventoryId: 'i_milk', qty: 0.2 }, { inventoryId: 'i_syrup', qty: 0.03 }], ['signature']),
-    m('m_orange_honey_espresso', 'Orange Honey Espresso', 'c_signatures', 900, 4, '/tribal/items/orange-honey-espresso.webp', 'Double espresso over honey, fresh orange juice and sparkling water. Iced, layered, alive.', [{ inventoryId: 'i_beans', qty: 0.025 }, { inventoryId: 'i_syrup', qty: 0.02 }], ['trending']),
-    m('m_coconut_espresso', 'Coconut Espresso', 'c_signatures', 680, 4, '/tribal/items/coconut-espresso.webp', 'The tropics meet the shot. Double shot of espresso poured over cool coconut water, served on ice.', [{ inventoryId: 'i_beans', qty: 0.025 }, { inventoryId: 'i_coconut', qty: 0.2 }]),
+    // ── 3. SMOOTHIE RUSH (8) ──
+    m('m_strawberry_banana_smoothie', 'Strawberry & Banana Smoothie', 'c_smoothie_rush', 748, 880, 4, 'strawberry-banana-smoothie', 'A creamy blend of strawberry and banana with chilled milk for a smooth, natural boost.', [{ inventoryId: 'i_milk', qty: 0.2 }, { inventoryId: 'i_syrup', qty: 0.04 }]),
+    m('m_strawberry_smoothie', 'Strawberry Smoothie', 'c_smoothie_rush', 748, 880, 4, 'strawberry-smoothie', 'A luscious blend of sweet strawberry and creamy milk, perfectly chilled.', [{ inventoryId: 'i_milk', qty: 0.2 }, { inventoryId: 'i_syrup', qty: 0.04 }]),
+    m('m_kiwi_smoothie', 'Kiwi Smoothie', 'c_smoothie_rush', 748, 880, 4, 'kiwi-smoothie', 'A refreshing blend of tangy kiwi and creamy milk, perfectly chilled for a vibrant sip.', [{ inventoryId: 'i_milk', qty: 0.2 }, { inventoryId: 'i_syrup', qty: 0.04 }]),
+    m('m_passion_fruit_smoothie', 'Passion Fruit Smoothie', 'c_smoothie_rush', 748, 880, 4, 'passion-fruit-smoothie', 'A tropical blend of tangy passion fruit and creamy milk chilled to perfection.', [{ inventoryId: 'i_milk', qty: 0.2 }, { inventoryId: 'i_syrup', qty: 0.04 }]),
+    m('m_mixed_berry_smoothie', 'Mixed Berry', 'c_smoothie_rush', 825, 970, 4, 'mixed-berry-smoothie', 'A bold blend of mixed berry flavors and creamy milk, whipped into a thick, icy smoothie.', [{ inventoryId: 'i_milk', qty: 0.2 }, { inventoryId: 'i_syrup', qty: 0.04 }]),
+    m('m_peach_smoothie', 'Peach Smoothie', 'c_smoothie_rush', 748, 880, 4, 'peach-smoothie', 'A luscious blend of sweet peach puree and creamy milk, blended smooth.', [{ inventoryId: 'i_milk', qty: 0.2 }, { inventoryId: 'i_syrup', qty: 0.04 }]),
+    m('m_coconut_smoothie', 'Coconut Smoothie', 'c_smoothie_rush', 748, 880, 4, 'coconut-smoothie', 'A creamy chilled smoothie made with rich coconut milk and a touch of sweetness.', [{ inventoryId: 'i_milk', qty: 0.2 }, { inventoryId: 'i_syrup', qty: 0.04 }]),
+    m('m_tropical_mango_pineapple', 'Tropical Mango & Pineapple', 'c_smoothie_rush', 748, 880, 4, 'tropical-mango-pineapple', 'A tropical blend of mango and pineapple purees with creamy milk, blended smooth.', [{ inventoryId: 'i_milk', qty: 0.2 }, { inventoryId: 'i_syrup', qty: 0.04 }]),
 
-    // ── THE RITUALS (Flavoured Lattes) ──
-    m('m_spanish_latte', 'Spanish Latte', 'c_rituals', 750, 4, '/tribal/items/spanish-latte.webp', 'Condensed milk at the base. Espresso on top. Nothing in between needs fixing.', [{ inventoryId: 'i_beans', qty: 0.02 }, { inventoryId: 'i_milk', qty: 0.22 }], ['bestseller']),
-    m('m_cookie_butter_latte', 'Cookie Butter Latte', 'c_rituals', 750, 5, '/tribal/items/cookie-butter-latte.webp', 'Spiced, buttery, and completely impossible to put down.', [{ inventoryId: 'i_beans', qty: 0.02 }, { inventoryId: 'i_milk', qty: 0.22 }, { inventoryId: 'i_syrup', qty: 0.03 }], ['trending']),
-    m('m_mocha', 'Mocha', 'c_rituals', 750, 4, '/tribal/items/mocha.webp', 'Espresso and chocolate. The partnership that never fails.', [{ inventoryId: 'i_beans', qty: 0.02 }, { inventoryId: 'i_milk', qty: 0.2 }, { inventoryId: 'i_choc', qty: 0.03 }]),
-    m('m_saffron_latte', 'Saffron Latte', 'c_rituals', 850, 5, '/tribal/items/saffron-latte.webp', 'Floral, warm, and unlike anything else on the menu.', [{ inventoryId: 'i_beans', qty: 0.02 }, { inventoryId: 'i_milk', qty: 0.22 }, { inventoryId: 'i_syrup', qty: 0.02 }]),
-    m('m_butterscotch_latte', 'Butterscotch Latte', 'c_rituals', 850, 4, '/tribal/items/butterscotch-latte.webp', 'Golden, buttery, and warm all the way through.', [{ inventoryId: 'i_beans', qty: 0.02 }, { inventoryId: 'i_milk', qty: 0.22 }, { inventoryId: 'i_syrup', qty: 0.03 }]),
-    m('m_hazelnut_latte', 'Hazelnut Latte', 'c_rituals', 850, 4, '/tribal/items/hazelnut-latte.webp', 'Toasted, nutty, and smooth from the very first sip.', [{ inventoryId: 'i_beans', qty: 0.02 }, { inventoryId: 'i_milk', qty: 0.22 }, { inventoryId: 'i_syrup', qty: 0.03 }]),
-    m('m_toffee_nut_latte', 'Toffee Nut Latte', 'c_rituals', 850, 4, '/tribal/items/toffee-nut-latte.webp', 'Buttery toffee. Toasted nut. A latte that commits fully.', [{ inventoryId: 'i_beans', qty: 0.02 }, { inventoryId: 'i_milk', qty: 0.22 }, { inventoryId: 'i_syrup', qty: 0.03 }]),
-    m('m_french_vanilla_latte', 'French Vanilla Latte', 'c_rituals', 850, 4, '/tribal/items/french-vanilla-latte.webp', 'Smooth, sweet, and familiar in all the right ways.', [{ inventoryId: 'i_beans', qty: 0.02 }, { inventoryId: 'i_milk', qty: 0.22 }, { inventoryId: 'i_syrup', qty: 0.03 }]),
-    m('m_cinnamon_latte', 'Cinnamon Latte', 'c_rituals', 850, 4, '/tribal/items/cinnamon-latte.webp', "Warm spice, cold cup. The kind of comfort that doesn't ask permission.", [{ inventoryId: 'i_beans', qty: 0.02 }, { inventoryId: 'i_milk', qty: 0.22 }, { inventoryId: 'i_syrup', qty: 0.02 }]),
+    // ── 4. CHILLERS (9) ──
+    m('m_strawberry_chiller', 'Strawberry Chiller', 'c_chillers', 598, 700, 3, 'strawberry-chiller', 'A chilled strawberry delight, refreshing and full of flavor.', [{ inventoryId: 'i_syrup', qty: 0.04 }]),
+    m('m_kiwi_chiller', 'Kiwi Chiller', 'c_chillers', 598, 700, 3, 'kiwi-chiller', 'Tangy, tropical, and chilled — the perfect kiwi refresher.', [{ inventoryId: 'i_syrup', qty: 0.04 }]),
+    m('m_passion_fruit_chiller', 'Passion Fruit Chiller', 'c_chillers', 598, 700, 3, 'passion-fruit-chiller', 'Exotic, tangy, and icy passion fruit refresher.', [{ inventoryId: 'i_syrup', qty: 0.04 }]),
+    m('m_mixed_berry_chiller', 'Mixed Berry Chiller', 'c_chillers', 598, 700, 3, 'mixed-berry-chiller', 'Refreshing, fruity, and explosive mixed berry chiller.', [{ inventoryId: 'i_syrup', qty: 0.04 }]),
+    m('m_mango_chiller', 'Mango Chiller', 'c_chillers', 598, 700, 3, 'mango-chiller', 'A golden mango delight made smooth, sweet, and refreshing.', [{ inventoryId: 'i_syrup', qty: 0.04 }]),
+    m('m_peach_chiller', 'Peach Chiller', 'c_chillers', 598, 700, 3, 'peach-chiller', 'A burst of juicy peach — icy, sweet, and oh-so-refreshing.', [{ inventoryId: 'i_syrup', qty: 0.04 }]),
+    m('m_coconut_chiller', 'Coconut Chiller', 'c_chillers', 598, 700, 3, 'coconut-chiller', 'Chill out with the smooth, refreshing taste of coconut.', [{ inventoryId: 'i_syrup', qty: 0.04 }]),
+    m('m_tropical_chiller', 'Tropical Chiller', 'c_chillers', 598, 700, 3, 'tropical-chiller', 'A refreshing blend of tropical fruits, ice, and sweet citrus for a cool treat.', [{ inventoryId: 'i_syrup', qty: 0.04 }]),
+    m('m_mixed_fruit', 'Mixed Fruit', 'c_chillers', 748, 880, 4, 'mixed-fruit-chiller', 'Refreshing blend of assorted berries and fruits served chilled, perfect for a light sip.', [{ inventoryId: 'i_syrup', qty: 0.04 }]),
 
-    // ── WINTER SPECIALS ──
-    m('m_gingerbread_latte', 'Gingerbread Latte', 'c_winter', 1200, 5, '/tribal/items/gingerbread-latte.webp', 'Rich espresso, velvety milk, and warm gingerbread spices.', [{ inventoryId: 'i_beans', qty: 0.02 }, { inventoryId: 'i_milk', qty: 0.22 }, { inventoryId: 'i_syrup', qty: 0.03 }], ['seasonal']),
-    m('m_coconut_latte', 'Coconut Latte', 'c_winter', 1000, 5, '/tribal/items/coconut-latte.webp', 'Rich espresso, creamy milk, and delicate coconut. Lightly tropical.', [{ inventoryId: 'i_beans', qty: 0.02 }, { inventoryId: 'i_coconut', qty: 0.22 }]),
-    m('m_salted_caramel_latte', 'Salted Caramel Latte', 'c_winter', 1000, 5, '/tribal/items/salted-caramel-latte.webp', 'Buttery caramel, steamed milk, and a touch of sea salt.', [{ inventoryId: 'i_beans', qty: 0.02 }, { inventoryId: 'i_milk', qty: 0.22 }, { inventoryId: 'i_syrup', qty: 0.03 }], ['bestseller']),
-    m('m_hot_chocolate', 'Hot Chocolate', 'c_winter', 1200, 5, '/tribal/items/hot-chocolate.webp', 'Chocolate and warm, creamy milk. Smooth and indulgent.', [{ inventoryId: 'i_milk', qty: 0.24 }, { inventoryId: 'i_choc', qty: 0.045 }], ['bestseller']),
+    // ── 5. FRAPPES (7) ──
+    m('m_mocha_frappe', 'Mocha', 'c_frappes', 1010, 1188, 5, 'mocha-frappe', 'Rich chocolate blended coffee frappe layered with creamy textures and whipped topping.', [{ inventoryId: 'i_beans', qty: 0.02 }, { inventoryId: 'i_choc', qty: 0.03 }, { inventoryId: 'i_milk', qty: 0.2 }]),
+    m('m_lotus_frappe', 'Lotus', 'c_frappes', 1010, 1188, 5, 'lotus-frappe', 'A velvety icy frappe featuring caramelized Lotus Biscoff, creamy texture, and cookie crumble.', [{ inventoryId: 'i_beans', qty: 0.02 }, { inventoryId: 'i_syrup', qty: 0.04 }, { inventoryId: 'i_milk', qty: 0.2 }], ['bestseller']),
+    m('m_caramel_craze', 'Caramel Craze', 'c_frappes', 1010, 1188, 5, 'caramel-craze-frappe', 'Sweet caramel sauce drizzled over a creamy blended coffee frappe.', [{ inventoryId: 'i_beans', qty: 0.02 }, { inventoryId: 'i_syrup', qty: 0.04 }, { inventoryId: 'i_milk', qty: 0.2 }]),
+    m('m_vanilla_storm', 'Vanilla Storm', 'c_frappes', 1010, 1188, 5, 'vanilla-storm-frappe', 'A creamy vanilla blended frappe topped with rich, smooth chocolate sauce.', [{ inventoryId: 'i_beans', qty: 0.02 }, { inventoryId: 'i_syrup', qty: 0.03 }, { inventoryId: 'i_milk', qty: 0.2 }]),
+    m('m_peanut_butter_frappe', 'Peanut Butter', 'c_frappes', 1010, 1188, 5, 'peanut-butter-frappe', 'Creamy nutty peanut butter blended into an indulgent iced frappe.', [{ inventoryId: 'i_beans', qty: 0.02 }, { inventoryId: 'i_syrup', qty: 0.04 }, { inventoryId: 'i_milk', qty: 0.2 }]),
+    m('m_pistachio_frappe', 'Pistachio', 'c_frappes', 1063, 1250, 5, 'pistachio-frappe', 'Rich blend of roasted pistachio and creamy chilled milk creating a delightful icy frappe.', [{ inventoryId: 'i_beans', qty: 0.02 }, { inventoryId: 'i_syrup', qty: 0.04 }, { inventoryId: 'i_milk', qty: 0.2 }], ['trending']),
+    m('m_matcha_blast', 'Matcha Blast', 'c_frappes', 1010, 1188, 5, 'matcha-blast-frappe', 'A refreshing fusion of creamy smoothness and earthy Japanese green tea richness.', [{ inventoryId: 'i_matcha', qty: 0.01 }, { inventoryId: 'i_milk', qty: 0.2 }]),
 
-    // ── MATCHA FUSIONS (Premium Ceremonial Matcha) ──
-    m('m_classic_matcha', 'The Classic Matcha', 'c_matcha', 900, 4, '/tribal/items/the-classic-matcha.webp', 'Hot or iced. Latte art or ice cold. Matcha, done right.', [{ inventoryId: 'i_matcha', qty: 0.01 }, { inventoryId: 'i_milk', qty: 0.22 }], ['bestseller']),
-    m('m_coconut_cloud_matcha', 'Coconut Cloud Matcha', 'c_matcha', 1100, 5, '/tribal/items/coconut-cloud-matcha.jpg', 'Vivid green on top. Coconut water all the way down.', [{ inventoryId: 'i_matcha', qty: 0.01 }, { inventoryId: 'i_coconut', qty: 0.22 }], ['trending']),
-    m('m_pistachio_saffron_matcha', 'Pistachio & Saffron Matcha', 'c_matcha', 1000, 5, '/tribal/items/pistachio-saffron-matcha.webp', 'Three of the most distinct flavours in the world. One cold cup.', [{ inventoryId: 'i_matcha', qty: 0.01 }, { inventoryId: 'i_milk', qty: 0.2 }, { inventoryId: 'i_syrup', qty: 0.03 }], ['signature']),
-    m('m_berry_matcha', 'Berry Matcha', 'c_matcha', 1000, 5, '/tribal/items/berry-matcha.webp', 'Bold berries. Ceremonial matcha. Bright from the first sip.', [{ inventoryId: 'i_matcha', qty: 0.01 }, { inventoryId: 'i_milk', qty: 0.2 }, { inventoryId: 'i_syrup', qty: 0.03 }]),
-    m('m_rose_honey_matcha', 'Rose & Honey Matcha', 'c_matcha', 1000, 5, '/tribal/items/rose-honey-matcha.webp', 'Floral rose. Raw honey. Matcha underneath it all.', [{ inventoryId: 'i_matcha', qty: 0.01 }, { inventoryId: 'i_milk', qty: 0.2 }, { inventoryId: 'i_syrup', qty: 0.03 }]),
-    m('m_mango_matcha', 'Mango Matcha', 'c_matcha', 1000, 5, '/tribal/items/mango-matcha.webp', 'Tropical fruit. Ceremonial matcha. Louder than it looks.', [{ inventoryId: 'i_matcha', qty: 0.01 }, { inventoryId: 'i_milk', qty: 0.2 }, { inventoryId: 'i_syrup', qty: 0.03 }]),
-    m('m_lavender_matcha', 'Lavender Matcha', 'c_matcha', 1000, 5, '/tribal/items/lavender-matcha.webp', 'Floral, earthy, and quietly unlike anything else.', [{ inventoryId: 'i_matcha', qty: 0.01 }, { inventoryId: 'i_milk', qty: 0.2 }, { inventoryId: 'i_syrup', qty: 0.02 }]),
-    m('m_vanilla_matcha', 'Vanilla Matcha', 'c_matcha', 1000, 4, '/tribal/items/vanilla-matcha.webp', 'Earthy matcha. Soft vanilla. Two things that needed to meet.', [{ inventoryId: 'i_matcha', qty: 0.01 }, { inventoryId: 'i_milk', qty: 0.22 }, { inventoryId: 'i_syrup', qty: 0.02 }]),
+    // ── 6. BLACK (3) ──
+    m('m_espresso', 'Espresso', 'c_black', 499, 588, 3, 'espresso', 'Pure coffee power — bold, smooth, and full of flavor in every sip.', [{ inventoryId: 'i_beans', qty: 0.02 }]),
+    m('m_americano_hot', 'Americano Hot', 'c_black', 587, 690, 3, 'americano-hot', 'Rich, aromatic espresso gently infused with hot water, creating a smooth, bold cup.', [{ inventoryId: 'i_beans', qty: 0.02 }]),
+    m('m_espresso_affogato', 'Espresso Affogato', 'c_black', 723, 850, 4, 'espresso-affogato', 'A scoop of creamy vanilla ice cream submerged in hot, rich espresso.', [{ inventoryId: 'i_beans', qty: 0.02 }, { inventoryId: 'i_milk', qty: 0.1 }]),
 
-    // ── NON-COFFEE (Iced Teas & Karak Chai) ──
-    m('m_karak_chai', 'Tribal Karak Chai', 'c_non_coffee', 450, 5, '/tribal/items/tribal-karak-chai.webp', 'Strong tea, whole milk, spice that stays. The street in a glass.', [{ inventoryId: 'i_tea', qty: 0.015 }, { inventoryId: 'i_milk', qty: 0.2 }], ['bestseller']),
-    m('m_lemongrass_iced_tea', 'Lemongrass Iced Tea', 'c_non_coffee', 700, 3, '/tribal/items/lemongrass-iced-tea.webp', "Light, cold, and faintly herbal. The cleanse you didn't plan for.", [{ inventoryId: 'i_tea', qty: 0.012 }, { inventoryId: 'i_syrup', qty: 0.02 }]),
-    m('m_peach_iced_tea', 'Peach Iced Tea', 'c_non_coffee', 700, 3, '/tribal/items/peach-iced-tea.webp', 'Cold, fruity, and quietly refreshing.', [{ inventoryId: 'i_tea', qty: 0.012 }, { inventoryId: 'i_syrup', qty: 0.03 }]),
+    // ── 7. ICED COFFEE (11) ──
+    m('m_ice_latte', 'Ice Latte', 'c_iced_coffee', 757, 890, 4, 'ice-latte', 'Freshly brewed espresso poured over chilled milk and ice for a smooth, refreshing classic.', [{ inventoryId: 'i_beans', qty: 0.02 }, { inventoryId: 'i_milk', qty: 0.22 }], ['bestseller']),
+    m('m_spanish_latte_iced', 'Spanish Latte Iced', 'c_iced_coffee', 799, 940, 4, 'spanish-latte-iced', 'A refreshing blend of rich espresso, chilled milk, and a touch of sweetened condensed milk.', [{ inventoryId: 'i_beans', qty: 0.02 }, { inventoryId: 'i_milk', qty: 0.22 }], ['bestseller']),
+    m('m_iced_cappuccino', 'Iced Cappuccino', 'c_iced_coffee', 757, 890, 4, 'iced-cappuccino', 'Served over ice with cold, frothed milk for a light and refreshing twist on the classic.', [{ inventoryId: 'i_beans', qty: 0.02 }, { inventoryId: 'i_milk', qty: 0.2 }]),
+    m('m_mocha_latte_iced', 'Mocha Latte', 'c_iced_coffee', 842, 990, 4, 'mocha-latte-iced', 'A refreshing blend of rich espresso, creamy milk, and ice with decadent chocolate.', [{ inventoryId: 'i_beans', qty: 0.02 }, { inventoryId: 'i_choc', qty: 0.03 }, { inventoryId: 'i_milk', qty: 0.2 }]),
+    m('m_honey_bee_latte_iced', 'Honey Bee Latte', 'c_iced_coffee', 893, 1050, 4, 'honey-bee-latte-iced', 'Smooth espresso poured over ice with creamy milk and a drizzle of golden honey.', [{ inventoryId: 'i_beans', qty: 0.02 }, { inventoryId: 'i_milk', qty: 0.22 }, { inventoryId: 'i_syrup', qty: 0.02 }]),
+    m('m_vanilla_latte_iced', 'Vanilla Latte', 'c_iced_coffee', 893, 1050, 4, 'vanilla-latte-iced', 'Chilled espresso mixed with creamy milk and a hint of vanilla sweetness.', [{ inventoryId: 'i_beans', qty: 0.02 }, { inventoryId: 'i_milk', qty: 0.22 }, { inventoryId: 'i_syrup', qty: 0.03 }]),
+    m('m_hazelnut_latte_iced', 'Hazelnut Latte', 'c_iced_coffee', 893, 1050, 4, 'hazelnut-latte-iced', 'Espresso blended with creamy chilled milk and a touch of nutty hazelnut flavor.', [{ inventoryId: 'i_beans', qty: 0.02 }, { inventoryId: 'i_milk', qty: 0.22 }, { inventoryId: 'i_syrup', qty: 0.03 }]),
+    m('m_salted_caramel_latte_iced', 'Salted Caramel Latte', 'c_iced_coffee', 893, 1050, 4, 'salted-caramel-latte-iced', 'Bold espresso served over ice with creamy milk and a swirl of sweet salted caramel.', [{ inventoryId: 'i_beans', qty: 0.02 }, { inventoryId: 'i_milk', qty: 0.22 }, { inventoryId: 'i_syrup', qty: 0.03 }]),
+    m('m_pistachio_latte_iced', 'Pistachio Latte', 'c_iced_coffee', 1063, 1250, 5, 'pistachio-latte-iced', 'Smooth espresso poured over ice with creamy milk and a touch of sweet pistachio.', [{ inventoryId: 'i_beans', qty: 0.02 }, { inventoryId: 'i_milk', qty: 0.22 }, { inventoryId: 'i_syrup', qty: 0.03 }], ['bestseller']),
+    m('m_peanut_butter_latte_iced', 'Peanut Butter Latte', 'c_iced_coffee', 893, 1050, 4, 'peanut-butter-latte-iced', 'Bold espresso chilled over ice with creamy milk and smooth peanut butter notes.', [{ inventoryId: 'i_beans', qty: 0.02 }, { inventoryId: 'i_milk', qty: 0.22 }, { inventoryId: 'i_syrup', qty: 0.03 }]),
+    m('m_golden_crumble_latte_iced', 'Golden Crumble Latte', 'c_iced_coffee', 978, 1150, 5, 'golden-crumble-latte-iced', 'Chilled espresso blended with creamy milk and sweet golden caramel cookie crumble.', [{ inventoryId: 'i_beans', qty: 0.02 }, { inventoryId: 'i_milk', qty: 0.22 }, { inventoryId: 'i_syrup', qty: 0.03 }]),
 
-    // ── DELI (Gourmet Café Food) ──
-    m('m_cheese_toasty', 'House Special Cheese Toasty', 'c_deli', 375, 7, '/tribal/items/house-special-cheese-toasty.webp', "Toasted until golden. Cheese until it runs. That's the whole brief.", [{ inventoryId: 'i_bread', qty: 1 }, { inventoryId: 'i_cheese', qty: 0.08 }], ['bestseller']),
-    m('m_house_bagel', 'House Bagel', 'c_deli', 550, 6, '/tribal/items/house-bagel.webp', 'Golden, seeded, and baked the way a bagel should be.', [{ inventoryId: 'i_bread', qty: 1 }, { inventoryId: 'i_cheese', qty: 0.05 }], ['bestseller']),
+    // ── 8. HOT COFFEE (14) ──
+    m('m_latte_hot', 'Latte Hot', 'c_hot_coffee', 578, 680, 4, 'latte-hot', 'Indulge in the elegance of rich, aromatic espresso embraced by silky steamed milk.', [{ inventoryId: 'i_beans', qty: 0.02 }, { inventoryId: 'i_milk', qty: 0.22 }], ['bestseller']),
+    m('m_flat_white', 'Flat White', 'c_hot_coffee', 578, 680, 4, 'flat-white', 'Smooth espresso topped with silky steamed milk and a thin layer of microfoam.', [{ inventoryId: 'i_beans', qty: 0.02 }, { inventoryId: 'i_milk', qty: 0.18 }]),
+    m('m_cortado', 'Cortado', 'c_hot_coffee', 536, 630, 4, 'cortado', 'Equal parts rich espresso and warm steamed milk, perfectly balanced.', [{ inventoryId: 'i_beans', qty: 0.02 }, { inventoryId: 'i_milk', qty: 0.12 }]),
+    m('m_piccolo', 'Piccolo', 'c_hot_coffee', 451, 530, 3, 'piccolo', 'A bold shot of espresso topped with smooth, velvety milk in a small cup.', [{ inventoryId: 'i_beans', qty: 0.02 }, { inventoryId: 'i_milk', qty: 0.1 }]),
+    m('m_spanish_latte_hot', 'Spanish Latte Hot', 'c_hot_coffee', 663, 780, 4, 'spanish-latte-hot', 'Smooth espresso blended with creamy steamed milk and a hint of sweet condensed milk.', [{ inventoryId: 'i_beans', qty: 0.02 }, { inventoryId: 'i_milk', qty: 0.22 }], ['bestseller']),
+    m('m_cappuccino', 'Cappuccino', 'c_hot_coffee', 578, 680, 4, 'cappuccino', 'Espresso layered with velvety steamed milk and a thick, frothy foam crown.', [{ inventoryId: 'i_beans', qty: 0.02 }, { inventoryId: 'i_milk', qty: 0.18 }]),
+    m('m_mocha_hot', 'Mocha Hot', 'c_hot_coffee', 757, 890, 4, 'mocha-hot', 'Rich espresso blended with steamed milk and decadent chocolate.', [{ inventoryId: 'i_beans', qty: 0.02 }, { inventoryId: 'i_choc', qty: 0.03 }, { inventoryId: 'i_milk', qty: 0.2 }]),
+    m('m_honey_bee_latte_hot', 'Honey Bee Latte Hot', 'c_hot_coffee', 689, 810, 4, 'honey-bee-latte-hot', 'Smooth espresso with steamed milk and a touch of natural honey for subtle sweetness.', [{ inventoryId: 'i_beans', qty: 0.02 }, { inventoryId: 'i_milk', qty: 0.22 }, { inventoryId: 'i_syrup', qty: 0.02 }]),
+    m('m_vanilla_latte_hot', 'Vanilla Latte Hot', 'c_hot_coffee', 689, 810, 4, 'vanilla-latte-hot', 'Velvety espresso with steamed milk infused with sweet vanilla for a cozy cup.', [{ inventoryId: 'i_beans', qty: 0.02 }, { inventoryId: 'i_milk', qty: 0.22 }, { inventoryId: 'i_syrup', qty: 0.03 }]),
+    m('m_hazelnut_hot', 'Hazelnut Hot', 'c_hot_coffee', 689, 810, 4, 'hazelnut-hot', 'Warm and cozy hazelnut latte made with rich espresso and steamed milk.', [{ inventoryId: 'i_beans', qty: 0.02 }, { inventoryId: 'i_milk', qty: 0.22 }, { inventoryId: 'i_syrup', qty: 0.03 }]),
+    m('m_salt_caramel_latte_hot', 'Salt Caramel Latte Hot', 'c_hot_coffee', 689, 810, 4, 'salt-caramel-latte-hot', 'Indulge in a rich espresso latte sweetened with buttery caramel and a hint of sea salt.', [{ inventoryId: 'i_beans', qty: 0.02 }, { inventoryId: 'i_milk', qty: 0.22 }, { inventoryId: 'i_syrup', qty: 0.03 }]),
+    m('m_pistachio_latte_hot', 'Pistachio Latte Hot', 'c_hot_coffee', 842, 990, 5, 'pistachio-latte-hot', 'A smooth and comforting espresso beverage crafted with velvety pistachio milk.', [{ inventoryId: 'i_beans', qty: 0.02 }, { inventoryId: 'i_milk', qty: 0.22 }, { inventoryId: 'i_syrup', qty: 0.03 }]),
+    m('m_peanut_butter_latte_hot', 'Peanut Butter Latte Hot', 'c_hot_coffee', 748, 880, 4, 'peanut-butter-latte-hot', 'A rich and creamy espresso drink blended with smooth roasted peanut butter.', [{ inventoryId: 'i_beans', qty: 0.02 }, { inventoryId: 'i_milk', qty: 0.22 }, { inventoryId: 'i_syrup', qty: 0.03 }]),
+    m('m_golden_crumble_latte_hot', 'Golden Crumble Latte Hot', 'c_hot_coffee', 748, 880, 4, 'golden-crumble-latte-hot', 'A cozy espresso latte infused with warm, rich golden caramel cookie notes.', [{ inventoryId: 'i_beans', qty: 0.02 }, { inventoryId: 'i_milk', qty: 0.22 }, { inventoryId: 'i_syrup', qty: 0.03 }]),
 
-    // ── DESSERTS (Artisanal Café Sweets) ──
-    m('m_fudge_cake', 'Triple Chocolate Fudge Cake', 'c_desserts', 1000, 4, '/tribal/items/triple-chocolate-fudge-cake.webp', 'Three layers. Three chocolates. The one you order for a reason.', [{ inventoryId: 'i_choc', qty: 0.07 }], ['bestseller']),
-    m('m_fudge_brownie', 'Chocolate Fudge Brownie', 'c_desserts', 650, 4, '/tribal/items/chocolate-fudge-brownie.webp', 'Dense, dark, and unapologetically rich.', [{ inventoryId: 'i_choc', qty: 0.05 }], ['bestseller']),
-    m('m_espresso_brownie', 'Espresso Brownie', 'c_desserts', 650, 4, '/tribal/items/espresso-brownie.webp', 'The brownie for coffee people. Dark, bold, and completely serious.', [{ inventoryId: 'i_choc', qty: 0.05 }, { inventoryId: 'i_beans', qty: 0.01 }]),
-    m('m_nutella_brownie', 'Nutella Brownie', 'c_desserts', 650, 4, '/tribal/items/nutella-brownie.webp', 'A proper brownie. Then Nutella drizzled over it without apology.', [{ inventoryId: 'i_choc', qty: 0.05 }]),
-    m('m_triple_choc_cookie', 'Triple Chocolate Cookie', 'c_desserts', 650, 3, '/tribal/items/triple-chocolate-cookie.webp', 'Three chocolates. One cookie. No holding back.', [{ inventoryId: 'i_choc', qty: 0.04 }]),
-    m('m_choc_chip_cookie', 'Chocolate Chip Cookie', 'c_desserts', 650, 3, '/tribal/items/chocolate-chip-cookie.webp', 'Thick, golden, and loaded with chocolate. The one that started it all.', [{ inventoryId: 'i_choc', qty: 0.04 }], ['bestseller']),
-    m('m_original_donut', 'Original Glazed Donut', 'c_desserts', 450, 3, '/tribal/items/original-glazed-donut.webp', 'No extras. No toppings. Just the donut, done perfectly.', []),
-    m('m_choc_donut', 'Chocolate Glazed Donut', 'c_desserts', 450, 3, '/tribal/items/chocolate-glazed-donut.webp', 'Everything the original is. Then chocolate happened.', [{ inventoryId: 'i_choc', qty: 0.03 }]),
-    m('m_nutella_donut', 'Nutella Drizzled Original Donut', 'c_desserts', 450, 3, '/tribal/items/nutella-drizzled-original-donut.webp', 'The original, but Nutella got involved. No complaints.', [{ inventoryId: 'i_choc', qty: 0.03 }]),
-    m('m_oreo_donut', 'Oreo Donut', 'c_desserts', 450, 3, '/tribal/items/oreo-donut.webp', 'Soft dough, Oreo all over it. The crowd pleaser, every time.', [], ['trending']),
+    // ── 9. MOJITO (5) ──
+    m('m_strawberry_mojito', 'Strawberry Mojito', 'c_mojito', 748, 880, 3, 'strawberry-mojito', 'A refreshing mix of fresh strawberries, mint, lime, and sparkling soda.', [{ inventoryId: 'i_syrup', qty: 0.03 }]),
+    m('m_kiwi_mojito', 'Kiwi Mojito', 'c_mojito', 748, 880, 3, 'kiwi-mojito', 'A vibrant blend of fresh kiwi, mint, lime, and sparkling soda.', [{ inventoryId: 'i_syrup', qty: 0.03 }]),
+    m('m_passion_fruit_mojito', 'Passion Fruit Mojito', 'c_mojito', 748, 880, 3, 'passion-fruit-mojito', 'A tropical mix of tangy passion fruit, fresh mint, lime, and soda.', [{ inventoryId: 'i_syrup', qty: 0.03 }]),
+    m('m_green_apple_mojito', 'Green Apple Mojito', 'c_mojito', 748, 880, 3, 'green-apple-mojito', 'Crisp green apple, fresh mint, lime, and sparkling soda.', [{ inventoryId: 'i_syrup', qty: 0.03 }]),
+    m('m_mixed_berry_mojito', 'Mixed Berry Mojito', 'c_mojito', 748, 880, 3, 'mixed-berry-mojito', 'A refreshing blend of mixed berries, mint, lime, soda, and a touch of sweetness.', [{ inventoryId: 'i_syrup', qty: 0.03 }]),
 
-    // ── GIFT SHOP (Tribal Coffee Club Merch) ──
-    m('m_tee_back', 'Tribal Coffee Club Back Print Tee', 'c_gift_shop', 4000, 2, '/tribal/items/tribal-coffee-club-back-print-tee.webp', 'Our café on your back. Olive green, cream print, club members only.', []),
-    m('m_tee_emb', 'Tribal Coffee Club Embroidered Tee', 'c_gift_shop', 4000, 2, '/tribal/items/tribal-coffee-club-embroidered-tee.webp', 'Small logo. Big club energy. Soft brown, stitched with care.', []),
-    m('m_crew_espresso', 'The Espresso Society Embroidered Crewneck', 'c_gift_shop', 6500, 2, '/tribal/items/espresso-society-embroidered-crewneck.webp', 'Deep green. Soft and heavy. One espresso more.', []),
-    m('m_crew_more', 'More Coffee Crewneck', 'c_gift_shop', 6500, 2, '/tribal/items/more-coffee-crewneck.webp', 'Bold words. A cheeky cup. For anyone who wants more.', []),
-    m('m_crew_ritual', 'The Daily Ritual Back Print Crewneck', 'c_gift_shop', 6500, 2, '/tribal/items/the-daily-ritual-back-print-crewneck.webp', 'Your daily coffee, worn on your back. Rich brown, cream print.', []),
-    m('m_cap_meet', 'Meet Me at Tribal, Obviously Cap', 'c_gift_shop', 3500, 2, '/tribal/items/meet-me-at-tribal-obviously-cap.webp', 'Where else would we meet? Obviously, Tribal.', []),
-    m('m_cap_decaf', "Decaf? I Don't Know Her Cap", 'c_gift_shop', 3500, 2, '/tribal/items/decaf-i-dont-know-her-cap.webp', 'For people who only drink the real thing.', []),
-    m('m_cap_espresso', 'Espresso Yourself Cap', 'c_gift_shop', 3500, 2, '/tribal/items/espresso-yourself-cap.webp', 'Forest green. Stitched slogan. Say it with your cap.', []),
-    m('m_cup_carrier', 'The Usual, Please Cup Carrier', 'c_gift_shop', 3000, 2, '/tribal/items/the-usual-please-cup-carrier.webp', 'Your usual order, with a strap. Carry it in style.', []),
-    m('m_everyday_tote', 'Tribal Everyday Tote', 'c_gift_shop', 4500, 2, '/tribal/items/tribal-everyday-tote.webp', 'Soft sage green. Big Tribal logo. Made for everyday carrying.', []),
+    // ── 10. MATCHA (4) ──
+    m('m_vanilla_matcha', 'Vanilla Matcha', 'c_matcha', 1275, 1500, 5, 'vanilla-matcha', 'Smooth and creamy matcha blended with delicate vanilla notes creating a balanced cup.', [{ inventoryId: 'i_matcha', qty: 0.012 }, { inventoryId: 'i_milk', qty: 0.22 }], ['bestseller']),
+    m('m_mango_matcha', 'Mango Matcha', 'c_matcha', 1275, 1500, 5, 'mango-matcha', 'A refreshing blend of vibrant matcha green tea powder combined with sweet mango.', [{ inventoryId: 'i_matcha', qty: 0.012 }, { inventoryId: 'i_milk', qty: 0.2 }, { inventoryId: 'i_syrup', qty: 0.03 }]),
+    m('m_bounty_matcha', 'Bounty Matcha', 'c_matcha', 1275, 1500, 5, 'bounty-matcha', 'Bounty Matcha is a premium blend of finely ground matcha green tea powder with creamy coconut.', [{ inventoryId: 'i_matcha', qty: 0.012 }, { inventoryId: 'i_milk', qty: 0.2 }, { inventoryId: 'i_syrup', qty: 0.03 }]),
+    m('m_strawberry_matcha', 'Strawberry Matcha', 'c_matcha', 1275, 1500, 5, 'strawberry-matcha', 'A delightful blend of premium matcha powder with fresh strawberry flavors.', [{ inventoryId: 'i_matcha', qty: 0.012 }, { inventoryId: 'i_milk', qty: 0.2 }, { inventoryId: 'i_syrup', qty: 0.03 }], ['trending']),
+
+    // ── 11. SANDWICHES (2) ──
+    m('m_grilled_chicken_sandwich', 'Grilled Chicken Sandwich', 'c_sandwiches', 1097, 1290, 10, 'grilled-chicken-sandwich', 'Juicy grilled chicken in toasted bread with fresh Jalapeno and Chipotle.', [{ inventoryId: 'i_bread', qty: 1 }, { inventoryId: 'i_chicken', qty: 0.16 }], ['bestseller']),
+    m('m_basil_pesto_panini', 'Basil Pesto Panini', 'c_sandwiches', 1182, 1390, 10, 'basil-pesto-panini', 'Golden grilled panini layered with fragrant basil pesto, melted cheese, and herbs.', [{ inventoryId: 'i_bread', qty: 1 }, { inventoryId: 'i_chicken', qty: 0.14 }], ['bestseller']),
+
+    // ── 12. WRAPS (3) ──
+    m('m_middle_east_bbq_wrap', 'Middle East BBQ Wrap', 'c_wraps', 1012, 1190, 9, 'middle-east-bbq-wrap', 'Smoked BBQ flavors wrapped in soft bread with crisp vegetables and rich house sauce.', [{ inventoryId: 'i_bread', qty: 1 }, { inventoryId: 'i_chicken', qty: 0.15 }]),
+    m('m_crispy_chicken_wrap', 'Crispy Chicken Wrap', 'c_wraps', 1012, 1190, 9, 'crispy-chicken-wrap', 'Golden crispy chicken wrapped in a soft tortilla with jalapeno and fresh iceberg.', [{ inventoryId: 'i_bread', qty: 1 }, { inventoryId: 'i_chicken', qty: 0.15 }], ['bestseller']),
+    m('m_garlic_mayo_wrap', 'Garlic Mayo Wrap', 'c_wraps', 927, 1090, 9, 'garlic-mayo-wrap', 'A soft wrap filled with tender butterfly chicken and fresh vegetables drizzled with garlic mayo.', [{ inventoryId: 'i_bread', qty: 1 }, { inventoryId: 'i_chicken', qty: 0.14 }]),
+
+    // ── 13. PIZZAS (4) ──
+    m('m_diavola_pizza', 'DIAVOLA PIZZA', 'c_pizzas', 1522, 1790, 14, 'diavola-pizza', 'A fiery Italian-style pizza topped with beef pepperoni, rich tomato sauce, and mozzarella.', [{ inventoryId: 'i_bread', qty: 1 }, { inventoryId: 'i_chicken', qty: 0.16 }, { inventoryId: 'i_pasta', qty: 0.1 }], ['spicy']),
+    m('m_double_melt_cheese_pizza', 'DOUBLE MELT CHEESE PIZZA', 'c_pizzas', 1437, 1690, 14, 'double-melt-cheese-pizza', 'A rich indulgent pizza loaded with layers of melted cheese on a perfectly baked crust.', [{ inventoryId: 'i_bread', qty: 1 }, { inventoryId: 'i_pasta', qty: 0.14 }]),
+    m('m_mexican_pizza', 'Mexican Pizza', 'c_pizzas', 1522, 1790, 14, 'mexican-pizza', 'Crispy baked crust topped with spicy salsa, seasoned chicken, peppers, and olives.', [{ inventoryId: 'i_bread', qty: 1 }, { inventoryId: 'i_chicken', qty: 0.16 }]),
+    m('m_spinach_chicken_pizza', 'Spinach and Chicken Pizza', 'c_pizzas', 1607, 1890, 14, 'spinach-chicken-pizza', 'A golden crispy crust topped with tender chicken, fresh spinach, and mushrooms.', [{ inventoryId: 'i_bread', qty: 1 }, { inventoryId: 'i_chicken', qty: 0.16 }], ['bestseller']),
+
+    // ── 14. PASTAS (2) ──
+    m('m_penne_rosso_pasta', 'PENNE ROSSO PASTA', 'c_pastas', 1692, 1990, 14, 'penne-rosso-pasta', 'Al dente penne tossed in a rich tomato-based rosso sauce with garlic and parmesan.', [{ inventoryId: 'i_pasta', qty: 0.18 }, { inventoryId: 'i_chicken', qty: 0.14 }], ['bestseller']),
+    m('m_americano_fettuccine_pasta', 'AMERICANO FETTUCCINE PASTA', 'c_pastas', 1437, 1690, 14, 'americano-fettuccine-pasta', 'Silky fettuccine in a creamy flavorful sauce with garlic bread and smooth parmesan.', [{ inventoryId: 'i_pasta', qty: 0.18 }, { inventoryId: 'i_chicken', qty: 0.14 }], ['bestseller']),
   ];
 
   const customers = [
-    { id: 'cu1', name: 'Mahnoor Khan', phone: '03001234567', email: 'mahnoor@mail.com', visits: 14, totalSpent: 24800, points: 248, lastVisit: iso(60 * 24), tags: ['VIP', 'DHA Phase 6'], notes: 'Loves winter coffee & outdoor patio.' },
-    { id: 'cu2', name: 'Moosa Saeed', phone: '03111234567', email: '', visits: 8, totalSpent: 14250, points: 142, lastVisit: iso(60 * 48), tags: ['Takeaway Regular'], notes: 'Orders Shaken Espresso to go.' },
-    { id: 'cu3', name: 'Reem Shafaqat', phone: '03211234567', email: '', visits: 9, totalSpent: 16900, points: 169, lastVisit: iso(60 * 30), tags: ['Double Shot', 'Matcha'], notes: 'Prefers Pistachio Saffron Latte & Brownies.' },
+    { id: 'cu1', name: 'Zainab Tariq', phone: '03001234567', email: 'zainab@mail.com', visits: 15, totalSpent: 26400, points: 264, lastVisit: iso(60 * 24), tags: ['VIP', 'DHA Phase 2'], notes: 'Loves Strawberry Matcha & Basil Pesto Panini.' },
+    { id: 'cu2', name: 'Saad Mahmood', phone: '03111234567', email: '', visits: 9, totalSpent: 15800, points: 158, lastVisit: iso(60 * 48), tags: ['Delivery'], notes: 'Orders Spanish Latte Iced & Diavola Pizza.' },
+    { id: 'cu3', name: 'Hira & Danyal', phone: '03211234567', email: '', visits: 11, totalSpent: 21200, points: 212, lastVisit: iso(60 * 30), tags: ['Regulars'], notes: 'Favourite: Lotus Cheese Shake & Penne Rosso Pasta.' },
   ];
 
   const feedback = [
-    { id: 'f1', tableId: 't3', orderId: null, rating: 5, food: 5, service: 5, ambience: 5, comment: 'Love Tribal Cafe for their coffee and service. Very friendly staff and love the interior & outdoor area.', name: 'Mahnoor Khan', phone: '', redirectedToGoogle: true, createdAt: iso(300) },
-    { id: 'f2', tableId: 't6', orderId: null, rating: 5, food: 5, service: 5, ambience: 5, comment: 'Great vibe and such a nice place to hang with friends and family in DHA Phase 6!', name: 'Moosa Saeed', phone: '', redirectedToGoogle: true, createdAt: iso(900) },
+    { id: 'f1', tableId: 't3', orderId: null, rating: 5, food: 5, service: 5, ambience: 5, comment: 'Best Spanish Latte Iced and Basil Pesto Panini in DHA Phase 2!', name: 'Zainab Tariq', phone: '', redirectedToGoogle: true, createdAt: iso(300) },
+    { id: 'f2', tableId: 't6', orderId: null, rating: 5, food: 5, service: 5, ambience: 5, comment: 'Strawberry Cheese Shake and Americano Fettuccine Pasta were 10/10.', name: 'Saad Mahmood', phone: '', redirectedToGoogle: true, createdAt: iso(900) },
   ];
 
   // Historical completed orders for analytics charts
   const orders = [];
   const pick = (arr) => arr[Math.floor(Math.random() * arr.length)];
-  const coreMenu = menu.filter((x) => x.categoryId !== 'c_gift_shop');
   let code = 1000;
   for (let d = 6; d >= 0; d--) {
     const count = 6 + Math.floor(Math.random() * 8);
     for (let k = 0; k < count; k++) {
       const items = Array.from({ length: 1 + Math.floor(Math.random() * 3) }, () => {
-        const mi = pick(coreMenu);
+        const mi = pick(menu);
         return { id: token(), menuId: mi.id, name: mi.name, emoji: '', image: mi.image || '', price: mi.price, qty: 1 + Math.floor(Math.random() * 2), notes: '', done: true };
       });
       const subtotal = items.reduce((s, i) => s + i.price * i.qty, 0);
       const tax = Math.round(subtotal * 0.16);
       const created = new Date(Date.now() - d * 86400000 - Math.random() * 8 * 3600000).toISOString();
-      const type = pick(['dine-in', 'dine-in', 'takeaway', 'takeaway', 'delivery']);
+      const type = pick(['dine-in', 'dine-in', 'takeaway', 'delivery', 'delivery']);
       orders.push({
         id: 'o_hist_' + code, code: ++code, type, source: pick(['qr', 'pos']),
         tableId: type === 'dine-in' ? pick(tables).id : null, sessionId: null,
-        customer: { name: pick(['Walk-in', 'Mahnoor Khan', 'Moosa Saeed', 'Reem Shafaqat']), phone: '', address: '', location: null },
+        customer: { name: pick(['Walk-in', 'Zainab Tariq', 'Saad Mahmood', 'Hira']), phone: '', address: '', location: null },
         items, subtotal, tax, discount: 0, total: subtotal + tax,
         status: 'completed', statusHistory: [{ status: 'completed', at: created, by: 'system' }],
         paymentStatus: 'paid', paymentMethod: pick(['cash', 'card', 'wallet']),
@@ -191,54 +241,54 @@ export function buildSeed() {
   }
 
   const expenses = [
-    { id: 'e1', title: 'La Marzocco espresso maintenance', amount: 18500, category: 'Equipment', date: iso(60 * 24 * 3) },
-    { id: 'e2', title: 'DHA Phase 6 Sector C utilities', amount: 42000, category: 'Utilities', date: iso(60 * 24 * 2) },
-    { id: 'e3', title: 'Insulated takeaway cups & lids', amount: 16500, category: 'Packaging', date: iso(60 * 24) },
+    { id: 'e1', title: 'Espresso & V60 brewer maintenance', amount: 18500, category: 'Equipment', date: iso(60 * 24 * 3) },
+    { id: 'e2', title: '77-T Block DHA Phase 2 utilities', amount: 44000, category: 'Utilities', date: iso(60 * 24 * 2) },
+    { id: 'e3', title: 'Branded clear iced cups & pizza boxes', amount: 17500, category: 'Packaging', date: iso(60 * 24) },
   ];
 
   const payroll = [
     { id: 'pr_1', userId: 'u_manager', month: new Date().toISOString().slice(0, 7), baseSalary: 85000, bonus: 5000, overtime: 0, deductions: 0, netPay: 90000, status: 'paid', paymentMethod: 'bank', paidAt: iso(60 * 24 * 2), paidBy: 'Ayesha Admin', notes: 'On-time monthly salary' },
-    { id: 'pr_2', userId: 'u_kitchen', month: new Date().toISOString().slice(0, 7), baseSalary: 65000, bonus: 3000, overtime: 4000, deductions: 0, netPay: 72000, status: 'pending', paymentMethod: 'bank', paidAt: null, paidBy: null, notes: 'Late-night shift overtime' },
-    { id: 'pr_3', userId: 'u_waiter', month: new Date().toISOString().slice(0, 7), baseSalary: 42000, bonus: 2500, overtime: 1500, deductions: 0, netPay: 46000, status: 'pending', paymentMethod: 'cash', paidAt: null, paidBy: null, notes: 'Head barista rating bonus' },
-    { id: 'pr_4', userId: 'u_rider1', month: new Date().toISOString().slice(0, 7), baseSalary: 38000, bonus: 2000, overtime: 2000, deductions: 0, netPay: 42000, status: 'pending', paymentMethod: 'wallet', paidAt: null, paidBy: null, notes: 'DHA Phase 6 delivery allowance' },
+    { id: 'pr_2', userId: 'u_kitchen', month: new Date().toISOString().slice(0, 7), baseSalary: 68000, bonus: 3000, overtime: 4000, deductions: 0, netPay: 75000, status: 'pending', paymentMethod: 'bank', paidAt: null, paidBy: null, notes: 'Italian kitchen & late-night shift' },
+    { id: 'pr_3', userId: 'u_waiter', month: new Date().toISOString().slice(0, 7), baseSalary: 42000, bonus: 2500, overtime: 1500, deductions: 0, netPay: 46000, status: 'pending', paymentMethod: 'cash', paidAt: null, paidBy: null, notes: 'Senior barista bonus' },
+    { id: 'pr_4', userId: 'u_rider1', month: new Date().toISOString().slice(0, 7), baseSalary: 38000, bonus: 2000, overtime: 2000, deductions: 0, netPay: 42000, status: 'pending', paymentMethod: 'wallet', paidAt: null, paidBy: null, notes: 'DHA Phase 2 delivery allowance' },
   ];
 
   const inMins = (m) => new Date(Date.now() + m * 60000).toISOString();
   const deals = [
     {
-      id: 'd_dha_takeaway_run',
-      title: 'DHA Phase 6 Takeaway Run',
-      description: 'The Shaken Espresso paired with our warm seeded House Bagel — built to travel cleanly on the go.',
-      badge: 'Takeaway Duo',
-      items: [{ menuId: 'm_shaken_espresso', qty: 1 }, { menuId: 'm_house_bagel', qty: 1 }],
-      dealPrice: 1250,
-      image: '/tribal/items/the-shaken-espresso.webp',
+      id: 'd_exclusive_combo',
+      title: 'Signature Coffee & Panini Deal',
+      description: 'Basil Pesto Panini paired with Spanish Latte Iced — exclusive Three Coffee Roasters combo.',
+      badge: 'Exclusive Deal',
+      items: [{ menuId: 'm_basil_pesto_panini', qty: 1 }, { menuId: 'm_spanish_latte_iced', qty: 1 }],
+      dealPrice: 1690,
+      image: '/three/items/basil-pesto-panini.jpg',
       active: true,
       scheduleEnabled: false,
       startAt: null,
       endAt: null,
     },
     {
-      id: 'd_tribal_signature_ritual',
-      title: 'Tribal Signature & Fudge Ritual',
-      description: 'Pistachio Saffron Latte, The Tribal Special, and a Chocolate Fudge Brownie.',
-      badge: 'House Favourite',
-      items: [{ menuId: 'm_pistachio_saffron_latte', qty: 1 }, { menuId: 'm_tribal_special', qty: 1 }, { menuId: 'm_fudge_brownie', qty: 1 }],
-      dealPrice: 1950,
-      image: '/tribal/items/pistachio-saffron-latte.webp',
+      id: 'd_matcha_cheese_duo',
+      title: 'PRO Matcha & Cheese Escape Duo',
+      description: 'Strawberry Matcha paired with Lotus Cheese Shake with special savings.',
+      badge: 'PRO 15% off',
+      items: [{ menuId: 'm_strawberry_matcha', qty: 1 }, { menuId: 'm_lotus_cheese_shake', qty: 1 }],
+      dealPrice: 1890,
+      image: '/three/items/strawberry-matcha.jpg',
       active: true,
       scheduleEnabled: false,
       startAt: null,
       endAt: null,
     },
     {
-      id: 'd_winter_toasty_two',
-      title: 'Winter Specials & Toasty for Two',
-      description: 'Gingerbread Latte, Salted Caramel Latte, and a golden House Special Cheese Toasty.',
-      badge: 'Winter Special',
-      items: [{ menuId: 'm_gingerbread_latte', qty: 1 }, { menuId: 'm_salted_caramel_latte', qty: 1 }, { menuId: 'm_cheese_toasty', qty: 1 }],
-      dealPrice: 2190,
-      image: '/tribal/items/gingerbread-latte.webp',
+      id: 'd_pizza_pasta_feast',
+      title: 'Italian Feast & Chillers for Two',
+      description: 'Diavola Pizza, Americano Fettuccine Pasta, and two Strawberry Chillers.',
+      badge: '15% off',
+      items: [{ menuId: 'm_diavola_pizza', qty: 1 }, { menuId: 'm_americano_fettuccine_pasta', qty: 1 }, { menuId: 'm_strawberry_chiller', qty: 2 }],
+      dealPrice: 3490,
+      image: '/three/items/diavola-pizza.jpg',
       active: true,
       scheduleEnabled: true,
       startAt: iso(30),
@@ -248,21 +298,20 @@ export function buildSeed() {
 
   return {
     settings: {
-      restaurantName: 'Tribal',
-      tagline: 'Specialty Coffee · DHA Phase 6',
+      restaurantName: 'Three Coffee Roasters',
+      tagline: 'Pasta · Fast Food · Beverages · Tea & Coffee',
       currency: 'Rs',
       taxRate: 16,
       serviceCharge: 0,
       googlePlaceId: '',
-      googleReviewUrl: 'https://www.google.com/maps/search/?api=1&query=Tribal+Coffee+Co.+Shop+9+Sector+C+DHA+Phase+6+Lahore',
+      googleReviewUrl: 'https://www.google.com/maps/search/?api=1&query=Three+Coffee+Roasters+77-T+DHA+Phase+2+Lahore',
       publicBaseUrl: '',
       location: HQ,
-      address: 'Street 9, Shop 9, Sector C, DHA Phase 6, Lahore, 54000, Pakistan',
-      phone: '+92 322 4466644',
-      email: 'operations@tribal.cafe',
-      hours: 'Mon–Wed: 10:00 AM – 2:00 AM · Thu–Sun: 10:00 AM – 3:00 AM',
-      deliveryFee: 150,
-      wifi: 'Tribal_Guest / specialtycoffee',
+      address: '77-T Block (Near DHA Junior High School), Sector T, DHA Phase 2, Lahore',
+      phone: '+92 331 1110618',
+      hours: 'Monday – Sunday: 10:00 AM – 3:00 AM',
+      deliveryFee: 120,
+      wifi: 'ThreeCoffee_Guest / roasters77',
     },
     users, tables, categories, menu, deals, inventory, suppliers,
     stockMovements: [], orders, orderCounter: code,

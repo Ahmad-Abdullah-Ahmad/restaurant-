@@ -92,13 +92,13 @@ export default function Track() {
   const etaMs = new Date(o.eta).getTime() - Date.now();
 
   const markers = [
-    { id: 'hq', position: s.location, kind: 'restaurant', ring: '#002909', size: 42, popup: <b>{s.restaurantName}</b> },
-    o.customer?.location && { id: 'home', position: o.customer.location, kind: 'home', ring: '#C47B4A', size: 42, popup: <b>Your drop-off</b> },
-    rider?.location && { id: 'rider', position: rider.location, kind: 'rider', ring: '#1D6B37', size: 46, pulse: true, popup: <b>{rider.name} ({rider.riderCode})</b> },
+    { id: 'hq', position: s.location, kind: 'restaurant', ring: '#202125', size: 42, popup: <b>{s.restaurantName}</b> },
+    o.customer?.location && { id: 'home', position: o.customer.location, kind: 'home', ring: '#D70F64', size: 42, popup: <b>Your drop-off</b> },
+    rider?.location && { id: 'rider', position: rider.location, kind: 'rider', ring: '#1D834E', size: 46, pulse: true, popup: <b>{rider.name} ({rider.riderCode})</b> },
   ].filter(Boolean);
 
   const lines = rider?.location && o.customer?.location
-    ? [{ id: 'route', from: rider.location, to: o.customer.location, color: '#C47B4A' }]
+    ? [{ id: 'route', from: rider.location, to: o.customer.location, color: '#D70F64' }]
     : [];
 
   return (
@@ -106,13 +106,13 @@ export default function Track() {
       <header className="tribal-header px-4 md:px-6 py-3 flex items-center justify-between gap-3">
         <div className="flex items-center gap-3">
           <YdcWordmark height={34} />
-          <div className="pl-3 border-l border-[#EDE6D3]/20">
-            <p className="text-[11px] font-bold uppercase text-[#EDE6D3]/75 leading-none">Live Tracking</p>
-            <h1 className="font-display text-2xl font-medium text-[#EDE6D3] leading-none mt-0.5">Order #{o.code}</h1>
+          <div className="pl-3 border-l border-[#E5E7EB]">
+            <p className="text-[11px] font-bold uppercase text-ink-mute leading-none">Live Tracking</p>
+            <h1 className="font-display text-2xl font-extrabold text-[#202125] leading-none mt-0.5">Order #{o.code}</h1>
           </div>
         </div>
         <div className="flex items-center gap-2">
-          <a href="/order" className="btn-sm btn bg-[#EDE6D3]/15 border border-[#EDE6D3]/25 text-[#EDE6D3] hover:bg-[#EDE6D3]/25"><ArrowLeft size={14} /> Menu</a>
+          <a href="/order" className="btn-ghost btn-sm"><ArrowLeft size={14} /> Menu</a>
           <StatusBadge status={o.status} />
         </div>
       </header>
@@ -204,7 +204,7 @@ export default function Track() {
         {o.items.map((i) => (
           <div key={i.id} className="flex items-center justify-between gap-2.5">
             <span className="inline-flex items-center gap-2 min-w-0">
-              {i.image && <img src={i.image} alt={i.name} className="h-9 w-9 rounded-lg object-contain bg-[#F7F3EA] border border-[#002909]/15 shrink-0 p-0.5" />}
+              {i.image && <img src={i.image} alt={i.name} className="h-9 w-9 rounded-lg object-contain bg-[#F7F7F8] border border-[#E5E7EB] shrink-0 p-0.5" />}
               <span className="truncate font-semibold">{i.qty}x {i.name}</span>
             </span>
             <span className="font-bold shrink-0">{money(i.price * i.qty, cur)}</span>

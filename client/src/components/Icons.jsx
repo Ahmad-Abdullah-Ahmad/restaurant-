@@ -8,7 +8,7 @@ import {
   MapPin, Home, Store, Gamepad2, Heart, Music, Zap, Trophy, TrendingUp,
   TrendingDown, Boxes, Truck, BarChart3, Calculator, Settings, Users,
   AlertTriangle, Check, Circle, Layers, Navigation, Search, Wallet,
-  Leaf, GlassWater, Citrus, PlusCircle, Gift, Snowflake,
+  Leaf, GlassWater, Citrus, PlusCircle, Gift, Snowflake, IceCream2,
 } from 'lucide-react';
 
 export const ROLE_ICON = {
@@ -20,32 +20,31 @@ export const ROLE_ICON = {
 };
 
 export const CATEGORY_ICON = {
-  // Official Tribal Cafe Categories
+  // Three Coffee Roasters Categories
+  c_cheese_escape: IceCream2,
+  c_filter_coffee: Droplets,
+  c_smoothie_rush: CupSoda,
+  c_chillers: GlassWater,
+  c_frappes: Sparkles,
+  c_black: Coffee,
+  c_iced_coffee: CupSoda,
+  c_hot_coffee: Flame,
+  c_mojito: Citrus,
+  c_matcha: Leaf,
+  c_sandwiches: Sandwich,
+  c_wraps: Utensils,
+  c_pizzas: Pizza,
+  c_pastas: Soup,
+  // Fallbacks
   c_basics: Coffee,
   c_v60: Droplets,
   c_signatures: Sparkles,
   c_rituals: CupSoda,
   c_winter: Snowflake,
-  c_matcha: Leaf,
   c_non_coffee: GlassWater,
   c_deli: Sandwich,
   c_desserts: CakeSlice,
   c_gift_shop: Gift,
-  // Legacy / fallback mappings
-  c_classics: Coffee,
-  c_frappe: CupSoda,
-  c_hot_choco: Flame,
-  c_daiquiris: Citrus,
-  c_iced_teas: GlassWater,
-  c_cravings: UtensilsCrossed,
-  c_addons: PlusCircle,
-  c_burgers: Sandwich,
-  c_pizza: Pizza,
-  c_desi: Flame,
-  c_bowls: Soup,
-  c_sides: Cookie,
-  c_drinks: CupSoda,
-  c_dessert: CakeSlice,
 };
 
 export const REQUEST_ICON = {
@@ -108,22 +107,22 @@ export function TypeIcon({ type, size = 13, className = '' }) {
   return <Icon size={size} className={className} />;
 }
 
-export function BrandMark({ size = 30, light = false, className = '' }) {
+export function BrandMark({ size = 32, className = '' }) {
   return (
     <img
-      src={light ? '/tribal/logo-01.png' : '/tribal/logo-03.png'}
-      alt="Tribal — Specialty Coffee"
-      style={{ height: Math.max(24, size) }}
+      src="/three/logo-wordmark.svg"
+      alt="Three Coffee Roasters"
+      style={{ height: Math.max(26, size) }}
       className={`w-auto object-contain shrink-0 ${className}`}
     />
   );
 }
 
-export function YdcWordmark({ height = 36, light = false, className = '' }) {
+export function YdcWordmark({ height = 36, className = '' }) {
   return (
     <img
-      src={light ? '/tribal/logo-01.png' : '/tribal/logo-03.png'}
-      alt="Tribal — Specialty Coffee"
+      src="/three/logo-wordmark.svg"
+      alt="Three Coffee Roasters"
       style={{ height }}
       className={`w-auto object-contain shrink-0 ${className}`}
     />
@@ -139,5 +138,5 @@ export {
   MapPin, Home, Store, Gamepad2, Heart, Music, Zap, Trophy, TrendingUp,
   TrendingDown, Boxes, Truck, BarChart3, Calculator, Settings, Users,
   AlertTriangle, Check, Circle, Layers, Navigation, Search, Wallet,
-  Leaf, GlassWater, Citrus, PlusCircle, Gift, Snowflake,
+  Leaf, GlassWater, Citrus, PlusCircle, Gift, Snowflake, IceCream2,
 };

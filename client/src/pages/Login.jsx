@@ -3,18 +3,18 @@ import { useNavigate, Navigate } from 'react-router-dom';
 import toast from 'react-hot-toast';
 import {
   Shield, Briefcase, ConciergeBell, ChefHat, Bike, Lock, ArrowRight,
-  ReceiptText, QrCode, Boxes, HeartHandshake, Gamepad2, Music, UtensilsCrossed, MapPin, Phone, Clock,
+  ReceiptText, QrCode, Boxes, HeartHandshake, Gamepad2, Music, UtensilsCrossed, MapPin, Phone, Clock, Star,
 } from 'lucide-react';
 import { useAuth } from '../lib/auth';
 import { homeFor } from '../lib/utils';
-import { BrandMark, YdcWordmark } from '../components/Icons';
+import { YdcWordmark } from '../components/Icons';
 
 const DEMO = [
-  { u: 'admin', p: 'admin123', label: 'Admin', icon: Shield, cls: 'bg-lav-100 text-[#002909]' },
-  { u: 'manager', p: 'manager123', label: 'Manager', icon: Briefcase, cls: 'bg-mint-100 text-emerald-800' },
-  { u: 'waiter', p: 'waiter123', label: 'Waiter', icon: ConciergeBell, cls: 'bg-butter-100 text-[#572907]' },
-  { u: 'kitchen', p: 'kitchen123', label: 'Kitchen', icon: ChefHat, cls: 'bg-peach-100 text-[#995912]' },
-  { u: 'rider', p: 'rider123', label: 'Rider', icon: Bike, cls: 'bg-sky2-100 text-[#002909]' },
+  { u: 'admin', p: 'admin123', label: 'Admin', icon: Shield, cls: 'bg-lav-100 text-[#D70F64]' },
+  { u: 'manager', p: 'manager123', label: 'Manager', icon: Briefcase, cls: 'bg-mint-100 text-emerald-700' },
+  { u: 'waiter', p: 'waiter123', label: 'Waiter', icon: ConciergeBell, cls: 'bg-butter-100 text-amber-800' },
+  { u: 'kitchen', p: 'kitchen123', label: 'Kitchen', icon: ChefHat, cls: 'bg-peach-100 text-orange-700' },
+  { u: 'rider', p: 'rider123', label: 'Rider', icon: Bike, cls: 'bg-sky2-100 text-[#5C1D78]' },
 ];
 
 const FEATURES = [
@@ -54,64 +54,64 @@ export default function Login() {
       <header className="tribal-header px-4 md:px-8 py-3 flex items-center justify-between gap-3">
         <div className="flex items-center gap-3.5">
           <YdcWordmark height={36} />
-          <span className="text-xs font-semibold uppercase tracking-wider text-[#EDE6D3]/80 pl-3 border-l border-[#EDE6D3]/20">DHA Phase 6 · Lahore</span>
+          <span className="text-xs font-semibold uppercase tracking-wider text-ink-mute pl-3 border-l border-[#E5E7EB]">Staff Portal</span>
         </div>
-        <a href="/order" className="btn-sm btn bg-[#EDE6D3] text-[#002909] hover:bg-white"><UtensilsCrossed size={14} /> Online Ordering</a>
+        <a href="/order" className="btn-primary btn-sm"><UtensilsCrossed size={14} /> Online Ordering</a>
       </header>
 
       <div className="flex-1 grid lg:grid-cols-2">
-        <div className="hidden lg:flex flex-col items-center justify-between p-10 xl:p-12 relative overflow-hidden text-center">
+        <div className="hidden lg:flex flex-col items-center justify-between p-10 xl:p-12 relative overflow-hidden text-center bg-[#F7F7F8]/60 border-r border-[#E5E7EB]">
           <div />
           <div className="flex flex-col items-center max-w-xl mx-auto">
-            <span className="chip bg-[#EDE6D3] text-[#572907] border border-[#002909]/10 mb-3">
-              DHA Phase 6 · Specialty Coffee
+            <span className="chip bg-[#FDF2F7] text-[#D70F64] border border-[#F8C6DD] mb-3">
+              <Star size={12} className="fill-amber-400 text-amber-400" /> 4.8/5 (500+) · DHA Phase 2, Lahore
             </span>
-            <h1 className="font-display text-5xl xl:text-6xl leading-[1.06] tracking-tight text-[#002909]">
-              Specialty coffee for everyday people
+            <h1 className="font-display text-5xl xl:text-6xl font-extrabold leading-[1.06] tracking-tight text-[#202125]">
+              Three Coffee Roasters
             </h1>
-            <div className="h-1 w-16 rounded-full bg-[#995912] mt-4" />
-            <p className="mt-4 text-base xl:text-lg text-[#514D33] max-w-md font-serif italic">
-              Where your street gathers. Specialty-grade, in-house roasted coffee, gourmet deli &amp; artisanal desserts — crafted with precision and served without pretence.
+            <div className="h-1 w-16 rounded-full bg-[#D70F64] mt-4" />
+            <p className="mt-4 text-base text-ink-soft max-w-md font-medium">
+              Specialty filter coffee, espresso classics, cheese escape shakes, matcha, sandwiches, pizzas &amp; pastas — manage POS, QR tables, kitchen display &amp; live delivery.
             </p>
             <div className="grid grid-cols-3 gap-3.5 w-full max-w-lg mt-7">
-              <div className="bg-[#FFFCF7] p-1.5 rounded-2xl border border-[#002909]/15 shadow-soft flex items-center justify-center">
-                <img src="/tribal/hero-takeaway.webp" alt="Tribal Takeaway Coffee" className="w-full h-auto object-contain rounded-xl block" />
+              <div className="bg-white p-1.5 rounded-2xl border border-[#E5E7EB] shadow-soft flex items-center justify-center">
+                <img src="/three/store-avatar.png" alt="Three Coffee Roasters" className="w-full h-auto object-contain rounded-xl block" />
               </div>
-              <div className="bg-[#FFFCF7] p-1.5 rounded-2xl border border-[#002909]/15 shadow-soft flex items-center justify-center">
-                <img src="/tribal/hero-cafe.webp" alt="Tribal Cafe DHA Phase 6" className="w-full h-auto object-contain rounded-xl block" />
+              <div className="bg-white p-1.5 rounded-2xl border border-[#E5E7EB] shadow-soft flex items-center justify-center">
+                <img src="/three/items/vanilla-matcha.jpg" alt="Vanilla Matcha" className="w-full h-auto object-contain rounded-xl block" />
               </div>
-              <div className="bg-[#FFFCF7] p-1.5 rounded-2xl border border-[#002909]/15 shadow-soft flex items-center justify-center">
-                <img src="/tribal/hero-drinks.webp" alt="Tribal Signature Drinks" className="w-full h-auto object-contain rounded-xl block" />
+              <div className="bg-white p-1.5 rounded-2xl border border-[#E5E7EB] shadow-soft flex items-center justify-center">
+                <img src="/three/items/basil-pesto-panini.jpg" alt="Basil Pesto Panini" className="w-full h-auto object-contain rounded-xl block" />
               </div>
             </div>
             <div className="flex flex-wrap justify-center gap-2 mt-6">
               {FEATURES.map(({ label, icon: Icon }) => (
-                <span key={label} className="chip bg-[#FFFCF7] border border-[#002909]/15 text-[#002909] !text-xs !px-3 !py-1.5 shadow-sm">
-                  <Icon size={13} className="text-[#995912]" /> {label}
+                <span key={label} className="chip bg-white border border-[#E5E7EB] text-[#202125] !text-xs !px-3 !py-1.5 shadow-sm">
+                  <Icon size={13} className="text-[#D70F64]" /> {label}
                 </span>
               ))}
             </div>
           </div>
           <div className="text-xs text-ink-soft space-y-1 text-center">
-            <p className="font-semibold text-[#002909] inline-flex flex-wrap items-center justify-center gap-3">
-              <span className="inline-flex items-center gap-1"><MapPin size={13} className="text-[#995912]" /> Street 9, Shop 9, Sector C, DHA Phase 6, Lahore</span>
-              <span className="inline-flex items-center gap-1"><Phone size={13} className="text-[#995912]" /> +92 322 4466644</span>
+            <p className="font-semibold text-[#202125] inline-flex flex-wrap items-center justify-center gap-3">
+              <span className="inline-flex items-center gap-1"><MapPin size={13} className="text-[#D70F64]" /> 77-T Block, Sector T, DHA Phase 2, Lahore</span>
+              <span className="inline-flex items-center gap-1"><Phone size={13} className="text-[#D70F64]" /> +92 331 1110618</span>
             </p>
             <p className="text-ink-mute inline-flex items-center gap-1.5 justify-center">
-              <Clock size={12} /> Mon–Wed 10:00 AM – 2:00 AM · Thu–Sun 10:00 AM – 3:00 AM · operations@tribal.cafe
+              <Clock size={12} /> Monday – Sunday: 10:00 AM – 3:00 AM
             </p>
           </div>
         </div>
 
         <div className="flex items-center justify-center p-6">
           <div className="card w-full max-w-md p-8">
-            <div className="flex items-center gap-3 pb-4 mb-5 border-b border-[#002909]/15">
-              <div className="h-11 w-11 rounded-xl bg-lav-100 text-[#002909] grid place-items-center shrink-0">
+            <div className="flex items-center gap-3 pb-4 mb-5 border-b border-[#E5E7EB]">
+              <div className="h-11 w-11 rounded-xl bg-lav-100 text-[#D70F64] grid place-items-center shrink-0">
                 <Lock size={20} />
               </div>
               <div>
-                <h2 className="text-2xl font-semibold leading-none">Staff Portal</h2>
-                <p className="text-ink-soft mt-1 text-xs font-medium">Role-based workspace access for Tribal Cafe.</p>
+                <h2 className="text-2xl font-extrabold leading-none">Staff login</h2>
+                <p className="text-ink-soft mt-1 text-xs font-medium">Role-based workspace access for Three Coffee Roasters.</p>
               </div>
             </div>
             <form onSubmit={submit} className="mt-6 space-y-4">
@@ -138,9 +138,9 @@ export default function Login() {
                 ))}
               </div>
             </div>
-            <div className="mt-6 pt-6 border-t border-lav-100 flex flex-wrap items-center justify-between gap-2 text-sm">
+            <div className="mt-6 pt-6 border-t border-[#E5E7EB] flex flex-wrap items-center justify-between gap-2 text-sm">
               <a href="/order" className="btn-ghost btn-sm"><UtensilsCrossed size={14} /> Online order page</a>
-              <span className="text-[11px] text-ink-mute font-medium">9C, DHA Phase 6</span>
+              <span className="text-[11px] text-ink-mute font-medium">77-T, DHA Phase 2</span>
             </div>
           </div>
         </div>

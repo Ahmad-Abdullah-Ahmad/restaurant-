@@ -69,7 +69,7 @@ export default function SettingsPage() {
             <MapPin size={18} className="text-peach-500" /> Restaurant location <span className="text-sm text-ink-mute font-semibold">(tap map to move — used for delivery map)</span>
           </h3>
           <MapView height={300} center={f.location} fit={false} zoom={15} onPick={(loc) => setF({ ...f, location: loc })}
-            markers={[{ id: 'hq', position: f.location, kind: 'restaurant', ring: '#002909', size: 46 }]} />
+            markers={[{ id: 'hq', position: f.location, kind: 'restaurant', ring: '#202125', size: 46 }]} />
           <p className="text-xs text-ink-mute">{f.location.lat.toFixed(5)}, {f.location.lng.toFixed(5)}</p>
         </div>
       </div>

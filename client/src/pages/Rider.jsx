@@ -102,16 +102,16 @@ export default function Rider() {
   };
 
   const markers = [
-    { id: 'hq', position: hq, kind: 'restaurant', ring: '#002909', size: 42, popup: <b>{s.restaurantName}</b> },
-    { id: 'me', position: curPos, kind: 'rider', ring: '#1D6B37', size: 46, pulse: true, popup: <b>You ({me?.riderCode})</b> },
+    { id: 'hq', position: hq, kind: 'restaurant', ring: '#202125', size: 42, popup: <b>{s.restaurantName}</b> },
+    { id: 'me', position: curPos, kind: 'rider', ring: '#1D834E', size: 46, pulse: true, popup: <b>You ({me?.riderCode})</b> },
     ...active.filter((o) => o.customer?.location).map((o) => ({
-      id: o.id, position: o.customer.location, kind: 'home', ring: '#C47B4A', size: 40,
+      id: o.id, position: o.customer.location, kind: 'home', ring: '#D70F64', size: 40,
       popup: <div><b>#{o.code}</b> {o.customer.name}<br />{o.customer.address}</div>,
     })),
   ];
 
   const lines = active.filter((o) => o.customer?.location).map((o) => ({
-    id: o.id, from: curPos, to: o.customer.location, color: '#C47B4A',
+    id: o.id, from: curPos, to: o.customer.location, color: '#D70F64',
   }));
 
   return (
@@ -119,12 +119,12 @@ export default function Rider() {
       <header className="tribal-header px-4 md:px-6 py-3 flex flex-wrap items-center justify-between gap-3">
         <div className="flex items-center gap-3">
           <YdcWordmark height={34} />
-          <div className="pl-3 border-l border-[#EDE6D3]/20">
+          <div className="pl-3 border-l border-[#E5E7EB]">
             <div className="flex items-center gap-2">
-              <h1 className="font-display text-xl font-medium text-[#EDE6D3]">{me?.name}</h1>
-              <span className="chip bg-[#C47B4A] text-white"><BadgeCheck size={12} /> {me?.riderCode || 'RDR'}</span>
+              <h1 className="font-display text-xl font-extrabold text-[#202125]">{me?.name}</h1>
+              <span className="chip bg-[#D70F64] text-white"><BadgeCheck size={12} /> {me?.riderCode || 'RDR'}</span>
             </div>
-            <p className="text-xs font-semibold text-[#EDE6D3]/75">{me?.vehicle || 'Delivery Rider'}</p>
+            <p className="text-xs font-semibold text-ink-mute">{me?.vehicle || 'Delivery Rider'}</p>
           </div>
         </div>
         <div className="flex flex-wrap items-center gap-2">
@@ -173,8 +173,8 @@ export default function Rider() {
                     {o.items.map((i) => {
                       const img = i.image || (live.menu || []).find((m) => m.id === i.menuId)?.image;
                       return (
-                        <span key={i.id} className="inline-flex items-center gap-1.5 bg-[#FFFCF7] border border-[#002909]/15 rounded-lg px-2 py-1 text-xs font-semibold text-ink-soft">
-                          {img && <img src={img} alt={i.name} className="h-6 w-6 rounded object-contain bg-[#F7F3EA]" />}
+                        <span key={i.id} className="inline-flex items-center gap-1.5 bg-white border border-[#E5E7EB] rounded-lg px-2 py-1 text-xs font-semibold text-ink-soft">
+                          {img && <img src={img} alt={i.name} className="h-6 w-6 rounded object-contain bg-[#F7F7F8]" />}
                           {i.qty}x {i.name}
                         </span>
                       );

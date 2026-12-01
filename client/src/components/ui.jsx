@@ -107,7 +107,7 @@ export function Segmented({ value, onChange, options }) {
   return (
     <div
       onWheel={onWheel}
-      className="flex flex-nowrap items-center bg-[#FFFCF7] border border-[#002909]/15 rounded-xl p-1 gap-1 w-max max-w-full min-w-0 overflow-x-auto no-scrollbar"
+      className="flex flex-nowrap items-center bg-white border border-[#E5E7EB] rounded-full p-1 gap-1 w-max max-w-full min-w-0 overflow-x-auto no-scrollbar"
     >
       {options.map((o) => {
         const v = typeof o === 'string' ? o : o.value;

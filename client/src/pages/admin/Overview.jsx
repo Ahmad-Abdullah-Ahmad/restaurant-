@@ -14,7 +14,7 @@ import { TableFigure } from '../../components/TableShape';
 import { RequestIcon } from '../../components/Icons';
 import MapView from '../../components/MapView';
 
-const PIE = ['#002909', '#C47B4A', '#572907'];
+const PIE = ['#D70F64', '#5C1D78', '#202125'];
 
 export default function Overview() {
   useTick(30000);
@@ -68,14 +68,14 @@ export default function Overview() {
               <AreaChart data={report?.byDay || []}>
                 <defs>
                   <linearGradient id="rev" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="0%" stopColor="#002909" stopOpacity={0.4} />
-                    <stop offset="100%" stopColor="#002909" stopOpacity={0} />
+                    <stop offset="0%" stopColor="#D70F64" stopOpacity={0.4} />
+                    <stop offset="100%" stopColor="#D70F64" stopOpacity={0} />
                   </linearGradient>
                 </defs>
                 <XAxis dataKey={days === '30' ? 'date' : 'label'} tickLine={false} axisLine={false} fontSize={12} />
                 <YAxis tickLine={false} axisLine={false} fontSize={12} width={60} tickFormatter={(v) => (v >= 1000 ? `${Math.round(v / 1000)}k` : v)} />
                 <Tooltip formatter={(v) => money(v, cur)} contentStyle={{ borderRadius: 16, border: 'none', boxShadow: '0 8px 24px rgba(0,41,9,.12)' }} />
-                <Area type="monotone" dataKey="revenue" stroke="#002909" strokeWidth={3} fill="url(#rev)" />
+                <Area type="monotone" dataKey="revenue" stroke="#D70F64" strokeWidth={3} fill="url(#rev)" />
               </AreaChart>
             </ResponsiveContainer>
           </div>
@@ -212,9 +212,9 @@ export default function Overview() {
         </div>
         <MapView
           height={290}
-          center={live.settings?.location || { lat: 31.4625, lng: 74.4458 }}
+          center={live.settings?.location || { lat: 31.4697, lng: 74.4111 }}
           markers={[
-            { id: 'hq', position: live.settings?.location || { lat: 31.4625, lng: 74.4458 }, kind: 'restaurant', ring: '#002909', size: 44, popup: <b>{live.settings?.restaurantName || 'Tribal'}</b> },
+            { id: 'hq', position: live.settings?.location || { lat: 31.4697, lng: 74.4111 }, kind: 'restaurant', ring: '#202125', size: 44, popup: <b>{live.settings?.restaurantName || 'Three Coffee Roasters'}</b> },
             ...riders.filter((r) => r.location).map((r) => ({
               id: `r_${r.id}`, position: r.location, kind: 'rider', ring: r.riderStatus === 'available' ? '#3fcf93' : r.riderStatus === 'busy' ? '#ff8a5c' : '#b8b5c9', size: 40, pulse: r.riderStatus === 'busy',
               popup: <div><b>{r.name}</b> ({r.riderCode}) · {r.riderStatus}</div>,
